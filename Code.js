@@ -1,3 +1,4 @@
+
 /*** CONFIG ***/
 const SS_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
 const DRIVE_FOLDER_ID = '1qdpXf5OjGukGPyv8J1Hd_eoOcW3oRBo-'; // for logo/photo/attachments
@@ -205,9 +206,9 @@ function _readAll(name) {
   return out;
 }
 
-const DEFAULT_PLATFORM_LOGO='https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png';
+const DEFAULT_PLATFORM_LOGO = 'https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png';
 
-function _uid(){ return Utilities.getUuid().replace(/-/g,'').slice(0,20); }
+function _uid() { return Utilities.getUuid().replace(/-/g, '').slice(0, 20); }
 
 /*** READABLE SEQUENTIAL IDS — C001, E001, T001, K001 … ***/
 const ID_PREFIX = {
@@ -262,6 +263,26 @@ function _resolve(path) {
   if (p.length === 3) return { sheet: COLL_MAP[p[2]], clientId };
   if (p.length === 5) return { sheet: COLL_MAP[p[4]], clientId, parentId: p[3] };
   throw new Error('Bad path: ' + path);
+}
+
+const WA_BOT_SS_ID = '1oqohY_LDkgTSJEl8va9VyPf5X7oo39A88rUjdWEUZJ8';
+// Server-side role check: the caller's sessionToken must exist in the Sessions sheet with role 'admin'
+function _requireAdminToken(token) {
+  token = String(token || '').trim();
+  if (!token) throw new Error('Not authorized');
+  const vals = _sheet('Sessions').getDataRange().getValues();
+  for (let i = vals.length - 1; i >= 1; i--) {
+    if (String(vals[i][1]).trim() === token) {
+      if (String(vals[i][2]).trim().toLowerCase() === 'admin') return;
+      break;
+    }
+  }
+  throw new Error('Not authorized: only Admin can manage WhatsApp settings');
+}
+function _prioritySheet() {
+  const sh = SpreadsheetApp.openById(WA_BOT_SS_ID).getSheetByName('Priority Settings');
+  if (!sh) throw new Error("Sheet 'Priority Settings' not found in the WhatsApp bot spreadsheet");
+  return sh;
 }
 
 /*** PUBLIC API — single entry point ***/
@@ -328,18 +349,18 @@ const OPS = {
       if (vals.length < 2) return null;
       const hdr = vals[0];
       const iId = hdr.indexOf('id'), iCid = hdr.indexOf('clientId'), iDoc = hdr.indexOf('docId'), iData = hdr.indexOf('data');
-      
+
       for (let i = 1; i < vals.length; i++) {
         const rowId = String(vals[i][iId] || vals[i][0]).trim();
         const rowDoc = String(vals[i][iDoc] || vals[i][2]).trim();
         const rowCid = String(vals[i][iCid] || vals[i][1]).trim();
-        
+
         if ((rowId === String(_docId) || rowDoc === String(_docId)) && rowCid === String(r.clientId)) {  // ← use _docId
           try {
             const rawData = vals[i][iData !== -1 ? iData : 3] || '{}';
             const parsedData = JSON.parse(rawData);
             return OPS._clean(parsedData);
-          } catch(e) { return {}; }
+          } catch (e) { return {}; }
         }
       }
       return null;
@@ -356,19 +377,19 @@ const OPS = {
   // Recurses into plain nested objects/arrays (e.g. {text,by,at} promise entries) instead of
   // stringifying them into the useless literal "[object Object]".
   _clean: function (o) {
-      if (o instanceof Date) {
-          return o.getFullYear() < 1901
-              ? Utilities.formatDate(o, Session.getScriptTimeZone(), 'HH:mm')
-              : Utilities.formatDate(o, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-      }
-      if (o === undefined || o === null) return '';
-      if (Array.isArray(o)) return o.map(function (v) { return OPS._clean(v); });
-      if (typeof o === 'object') {
-          const out = {};
-          Object.keys(o).forEach(function (k) { out[k] = OPS._clean(o[k]); });
-          return out;
-      }
-      return o; // primitives (string, number, boolean) pass through untouched
+    if (o instanceof Date) {
+      return o.getFullYear() < 1901
+        ? Utilities.formatDate(o, Session.getScriptTimeZone(), 'HH:mm')
+        : Utilities.formatDate(o, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    }
+    if (o === undefined || o === null) return '';
+    if (Array.isArray(o)) return o.map(function (v) { return OPS._clean(v); });
+    if (typeof o === 'object') {
+      const out = {};
+      Object.keys(o).forEach(function (k) { out[k] = OPS._clean(o[k]); });
+      return out;
+    }
+    return o; // primitives (string, number, boolean) pass through untouched
   },
 
   add: function (p) {
@@ -392,32 +413,32 @@ const OPS = {
       const sh = _sheet('Settings');
       const vals = sh.getDataRange().getValues();
       const hdr = vals[0] || [];
-      
+
       const iId = hdr.indexOf('id');
       const iCid = hdr.indexOf('clientId');
       const iDoc = hdr.indexOf('docId');
       const iData = hdr.indexOf('data');
-      
+
       let hitRow = -1;
       let currentObj = {};
-      
+
       for (let i = 1; i < vals.length; i++) {
         const rowCid = String(vals[i][iCid !== -1 ? iCid : 1] || '').trim();
         const rowDoc = String(vals[i][iDoc !== -1 ? iDoc : 2] || '').trim();
-        
+
         if (rowDoc === String(_docId) && rowCid === String(r.clientId)) {   // ← use _docId
           hitRow = i + 1;
-          try { 
+          try {
             const rawData = vals[i][iData !== -1 ? iData : 3] || '{}';
-            currentObj = JSON.parse(rawData); 
-          } catch(e){}
+            currentObj = JSON.parse(rawData);
+          } catch (e) { }
           break;
         }
       }
 
       const finalData = p.merge ? Object.assign({}, currentObj, p.data) : p.data;
       const dataStr = JSON.stringify(finalData);
-      
+
       if (hitRow > 0) {
         sh.getRange(hitRow, iData !== -1 ? iData + 1 : 4).setValue(dataStr);
       } else {
@@ -441,7 +462,7 @@ const OPS = {
       if (r.parentId) merged.parentId = r.parentId;
       merged.id = p.id;
       sh.getRange(hit._row, 1, 1, hdr.length)
-      .setValues([hdr.map(h => merged[h] !== undefined ? merged[h] : '')]);
+        .setValues([hdr.map(h => merged[h] !== undefined ? merged[h] : '')]);
       return OPS._clean(merged);
     }
     return OPS.add({ path: p.path, id: p.id, data: p.data });
@@ -543,7 +564,7 @@ const OPS = {
     const vals = sh.getDataRange().getValues();
     const hdr = vals[0];
     const tCol = hdr.indexOf('TOKEN'), eCol = hdr.indexOf('EMAIL'), sCol = hdr.indexOf('SYSTEM_ID'),
-          expCol = hdr.indexOf('EXPIRES_AT'), usedCol = hdr.indexOf('USED');
+      expCol = hdr.indexOf('EXPIRES_AT'), usedCol = hdr.indexOf('USED');
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][tCol]) !== token) continue;
       if (vals[i][usedCol] === true) return { ok: false, error: 'Token already used' };
@@ -739,6 +760,32 @@ const OPS = {
       OPS.add({ path: 'clients/' + c.id + '/announcements', data: { msg: p.msg } }));
     return { ok: true };
   },
+  /*** WHATSAPP PRIORITY TRIGGER SETTINGS — stored in the WhatsApp bot sheet, tab 'Priority Settings'
+       Layout: B5:E5 = minutes (High, Medium, Low, IF Delay) | B8 = Trigger Status (On/Off).
+       Only setValue(s) is used so the Trigger Status dropdown (data validation) is preserved. ***/
+  getPrioritySettings: function (p) {
+    _requireAdminToken(p.sessionToken);
+    const sh = _prioritySheet();
+    const mins = sh.getRange('B5:E5').getValues()[0];
+    const status = String(sh.getRange('B8').getValue()).trim();
+    return {
+      high: mins[0], medium: mins[1], low: mins[2], delay: mins[3],
+      triggerOn: status.toLowerCase() === 'on'
+    };
+  },
+  savePrioritySettings: function (p) {
+    _requireAdminToken(p.sessionToken);
+    const vals = ['high', 'medium', 'low', 'delay'].map(k => {
+      const n = Number(p[k]);
+      if (p[k] === '' || p[k] == null || !isFinite(n) || n < 0) throw new Error('Minutes must be a number ≥ 0 (' + k + ')');
+      return Math.round(n);
+    });
+    const sh = _prioritySheet();
+    sh.getRange('B5:E5').setValues([vals]);
+    sh.getRange('B8').setValue(p.triggerOn ? 'On' : 'Off');
+    return { ok: true };
+  },
+
   getSuperAdmin: function () { throw new Error('Super Admin is disabled — manage users in the Auth sheet.'); },
   updateSuperAdmin: function () { throw new Error('Super Admin is disabled — manage users in the Auth sheet.'); },
   deleteSuperAdmin: function () { throw new Error('Super Admin is disabled — manage users in the Auth sheet.'); },
@@ -750,31 +797,31 @@ const OPS = {
 
   /*** PLATFORM LOGO — shown to Super Admin (no clientId of their own) ***/
   // Platform logo lives in SystemConfig as a row with _id = 'platform_logo'
-  getPlatformLogo: function(){
-    const sh=_sheet('SystemConfig'), vals=sh.getDataRange().getValues();
-    for(let i=1;i<vals.length;i++){
-      if(String(vals[i][0]).trim()==='platform_logo')
-        return { logoUrl: String(vals[i][1]||'') || DEFAULT_PLATFORM_LOGO };
+  getPlatformLogo: function () {
+    const sh = _sheet('SystemConfig'), vals = sh.getDataRange().getValues();
+    for (let i = 1; i < vals.length; i++) {
+      if (String(vals[i][0]).trim() === 'platform_logo')
+        return { logoUrl: String(vals[i][1] || '') || DEFAULT_PLATFORM_LOGO };
     }
     return { logoUrl: DEFAULT_PLATFORM_LOGO };
   },
 
-  setPlatformLogo: function(p){
-    const url=String(p.logoUrl||'').trim();
-    if(url && !/^https?:\/\//i.test(url))
+  setPlatformLogo: function (p) {
+    const url = String(p.logoUrl || '').trim();
+    if (url && !/^https?:\/\//i.test(url))
       throw new Error('Logo must be a full https:// URL');
-    if(url.length>2000)
+    if (url.length > 2000)
       throw new Error('URL too long — upload the image and paste its link instead');
 
-    const sh=_sheet('SystemConfig'), vals=sh.getDataRange().getValues();
-    let row=-1;
-    for(let i=1;i<vals.length;i++){
-      if(String(vals[i][0]).trim()==='platform_logo'){ row=i+1; break; }
+    const sh = _sheet('SystemConfig'), vals = sh.getDataRange().getValues();
+    let row = -1;
+    for (let i = 1; i < vals.length; i++) {
+      if (String(vals[i][0]).trim() === 'platform_logo') { row = i + 1; break; }
     }
-    if(row>0) sh.getRange(row,1,1,3).setValues([['platform_logo', url, '']]);
+    if (row > 0) sh.getRange(row, 1, 1, 3).setValues([['platform_logo', url, '']]);
     else sh.appendRow(['platform_logo', url, '']);
 
-    return { ok:true, logoUrl: url || DEFAULT_PLATFORM_LOGO };
+    return { ok: true, logoUrl: url || DEFAULT_PLATFORM_LOGO };
   },
 
   /*** SESSION PERSISTENCE — disabled server-side.
@@ -790,31 +837,31 @@ const OPS = {
   clearSession: function () { return { ok: true }; },
 
   // Save a client logo: upload bytes to Drive, store only the short URL
-  saveClientLogo: function(p){
-    if(!p.clientId) throw new Error('clientId required');
-    const safe=String(p.name||'logo').replace(/[^\w.\-]/g,'_');
-    const nm='logo_'+p.clientId+'_'+Date.now()+'_'+safe;
-    const blob=Utilities.newBlob(Utilities.base64Decode(p.base64), p.mime, nm);
-    const file=DriveApp.getFolderById(DRIVE_FOLDER_ID).createFile(blob);
-    try{ file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
-    catch(e){ /* policy-blocked — parent folder sharing applies */ }
-    const url='https://drive.google.com/thumbnail?id='+file.getId()+'&sz=w400';
+  saveClientLogo: function (p) {
+    if (!p.clientId) throw new Error('clientId required');
+    const safe = String(p.name || 'logo').replace(/[^\w.\-]/g, '_');
+    const nm = 'logo_' + p.clientId + '_' + Date.now() + '_' + safe;
+    const blob = Utilities.newBlob(Utilities.base64Decode(p.base64), p.mime, nm);
+    const file = DriveApp.getFolderById(DRIVE_FOLDER_ID).createFile(blob);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+    catch (e) { /* policy-blocked — parent folder sharing applies */ }
+    const url = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w400';
 
-    const r=_resolve('clients/'+p.clientId+'/settings');
-    const sh=_sheet(r.sheet), vals=sh.getDataRange().getValues();
-    const hdr=vals[0];
-    const iDoc=hdr.indexOf('docId'), iData=hdr.indexOf('data'), iCid=hdr.indexOf('clientId');
-    for(let i=1;i<vals.length;i++){
-      if(String(vals[i][iCid])===String(p.clientId) && String(vals[i][iDoc])==='company'){
-        let obj={};
-        try{ obj=JSON.parse(vals[i][iData]||'{}'); }catch(e){}
-        obj.logoUrl=url;
-        sh.getRange(i+1, iData+1).setValue(JSON.stringify(obj));
-        return { ok:true, url:url };
+    const r = _resolve('clients/' + p.clientId + '/settings');
+    const sh = _sheet(r.sheet), vals = sh.getDataRange().getValues();
+    const hdr = vals[0];
+    const iDoc = hdr.indexOf('docId'), iData = hdr.indexOf('data'), iCid = hdr.indexOf('clientId');
+    for (let i = 1; i < vals.length; i++) {
+      if (String(vals[i][iCid]) === String(p.clientId) && String(vals[i][iDoc]) === 'company') {
+        let obj = {};
+        try { obj = JSON.parse(vals[i][iData] || '{}'); } catch (e) { }
+        obj.logoUrl = url;
+        sh.getRange(i + 1, iData + 1).setValue(JSON.stringify(obj));
+        return { ok: true, url: url };
       }
     }
-    sh.appendRow([_nextId('Settings'), p.clientId, 'company', JSON.stringify({logoUrl:url})]);
-    return { ok:true, url:url };
+    sh.appendRow([_nextId('Settings'), p.clientId, 'company', JSON.stringify({ logoUrl: url })]);
+    return { ok: true, url: url };
   },
 
   /*** TASK SWAP — temporary reassignment for a date range, template ownership untouched ***/
@@ -1058,7 +1105,7 @@ function _generateDailyTasksLocked(dateOverride) {
 
   if (holidayDateSet[ds]) { Logger.log(ds + ': holiday, skipped — any non-skipping template shifts in via the block below'); return 0; }
 
-    // ── END-OF-DAY RESOLUTION for YESTERDAY'S still-pending tasks ──────────────
+  // ── END-OF-DAY RESOLUTION for YESTERDAY'S still-pending tasks ──────────────
   // High priority: must be done same-day — lock as permanently missed (full penalty), no further completion possible.
   // Medium/Low priority: stay pending, now "overdue" — still completable, lighter penalty than an outright High miss.
   const yd = new Date(todayD); yd.setDate(yd.getDate() - 1);
@@ -1092,7 +1139,7 @@ function _generateDailyTasksLocked(dateOverride) {
     return { id: s.id, toDoerId: isFrom ? s.toDoerId : s.fromDoerId, toDoerName: isFrom ? s.toDoerName : s.fromDoerName };
   };
 
-    // Parse a template's scheduleConfig JSON safely; returns null if absent/invalid (falls back to legacy single-slot behavior)
+  // Parse a template's scheduleConfig JSON safely; returns null if absent/invalid (falls back to legacy single-slot behavior)
   function _parseSchedule(t) {
     if (!t.scheduleConfig) return null;
     try { return JSON.parse(t.scheduleConfig); } catch (e) { return null; }

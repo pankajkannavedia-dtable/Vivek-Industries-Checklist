@@ -1205,6 +1205,7 @@
           <button class="inner-tab active" onclick="switchSettingsTab('company',this)">Company</button>
           <button class="inner-tab" onclick="switchSettingsTab('logo',this)">Logo & Branding</button>
           <button class="inner-tab" onclick="switchSettingsTab('email',this)">Email</button>
+          <button class="inner-tab" id="waSettingsTab" style="display:none" onclick="switchSettingsTab('whatsapp',this)">WhatsApp</button>
           <button class="inner-tab" id="saCredsTab" onclick="switchSettingsTab('sacreds',this)" style="display:none">SA
             Credentials</button>
         </div>
@@ -1274,6 +1275,37 @@
               </div>
             </div>
             <button class="btn btn-accent" style="margin-top:20px" onclick="saveEmailSettings()">Save Settings</button>
+          </div>
+        </div>
+        <div id="settings-whatsapp" style="display:none">
+          <div class="card">
+            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:6px">WhatsApp Priority Trigger Settings</h3>
+            <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:4px">Set how many minutes BEFORE the task's Planned Date &amp; Time the WhatsApp reminder should be sent.</p>
+            <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:20px">Example: Task at 3:00 PM → High 2:30 PM | Medium 2:45 PM | Low 2:55 PM</p>
+            <style>
+              .wp-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:nowrap}
+              .wp-row .form-group{flex:1 1 0;min-width:0;margin-bottom:0}
+              .wp-row .wp-trig{flex:0 0 auto}
+              .form-group label.wp-tg{display:inline-flex;align-items:center;gap:12px;height:36px;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;position:relative}
+              .wp-tg input{position:absolute;opacity:0;width:0;height:0}
+              .wp-tg .wp-track{display:block;position:relative;flex:0 0 52px;width:52px;height:28px;border-radius:14px;background:#9aa9b8;border:1px solid #7f90a1;transition:background .15s}
+              .wp-tg .wp-track::before{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+              .wp-tg input:checked+.wp-track{background:#22a06b;border-color:#1b8a5b}
+              .wp-tg input:checked+.wp-track::before{transform:translateX(24px)}
+              .wp-tg .wp-lbl{font-weight:700;font-size:.9rem;min-width:28px;color:var(--text-1)}
+              @media(max-width:700px){.wp-row{flex-wrap:wrap}.wp-row .form-group{flex:1 1 40%}}
+            </style>
+            <div class="wp-row">
+              <div class="form-group"><label>High (min)</label><input type="number" min="0" id="wpHigh" class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>Medium (min)</label><input type="number" min="0" id="wpMedium" class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>Low (min)</label><input type="number" min="0" id="wpLow" class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>IF Delay (min)</label><input type="number" min="0" id="wpDelay" class="search-input" style="flex:none;width:100%" /></div>
+            </div>
+            <div class="form-group" style="margin-top:22px">
+              <label>Trigger Status</label>
+              <label class="wp-tg"><input type="checkbox" id="wpTrigger" onchange="$id('wpTrigLbl').textContent=this.checked?'On':'Off'" /><span class="wp-track"></span><span class="wp-lbl" id="wpTrigLbl">Off</span></label>
+            </div>
+            <button class="btn btn-accent" style="margin-top:20px" onclick="saveWhatsappSettings()">Save Settings</button>
           </div>
         </div>
         <div id="settings-sacreds" style="display:none">
@@ -2116,6 +2148,7 @@
       const items = NAV_ITEMS[APP.role] || NAV_ITEMS.staff;
       $id('sidebarNav').innerHTML = items.map(it => `<div class="nav-item" id="nav-${it.id}" onclick="showPage('${it.id}')">${ICONS[it.icon] || ''}<span>${it.label}</span></div>`).join('');
       if (APP.role === 'superadmin') $id('saCredsTab').style.display = 'block';
+      if ($id('waSettingsTab')) $id('waSettingsTab').style.display = (APP.role === 'admin') ? '' : 'none';
       if ($id('topbarSettingsBtn')) $id('topbarSettingsBtn').style.display = (APP.role === 'staff') ? 'none' : 'flex';
       showPage(APP.role === 'superadmin' ? 'superadmin' : 'dashboard');
     }
@@ -5864,8 +5897,21 @@
         toast('Email settings saved!', 'success');
       } catch (e) { toast('Failed', 'error'); }
     }
+    async function loadWhatsappSettings() {
+      try {
+        const r = await callCF('getPrioritySettings', { sessionToken: APP.sessionToken });
+        $id('wpHigh').value = r.high; $id('wpMedium').value = r.medium; $id('wpLow').value = r.low; $id('wpDelay').value = r.delay;
+        $id('wpTrigger').checked = !!r.triggerOn; $id('wpTrigLbl').textContent = r.triggerOn ? 'On' : 'Off';
+      } catch (e) { toast('Could not load WhatsApp settings: ' + e.message, 'error'); }
+    }
+    async function saveWhatsappSettings() {
+      try {
+        await callCF('savePrioritySettings', { sessionToken: APP.sessionToken, high: $id('wpHigh').value, medium: $id('wpMedium').value, low: $id('wpLow').value, delay: $id('wpDelay').value, triggerOn: $id('wpTrigger').checked });
+        toast('WhatsApp settings saved!', 'success');
+      } catch (e) { toast('Failed: ' + e.message, 'error'); }
+    }
     async function saveSACreds() { try { await callCF('updateSuperAdmin', { email: $id('saEmail').value, password: $id('saPass').value || undefined }); toast('SA credentials updated!', 'success'); } catch (e) { toast('Failed', 'error'); } }
-    function switchSettingsTab(tab, el) { ['company', 'logo', 'email', 'sacreds'].forEach(t => { const e = $id('settings-' + t); if (e) e.style.display = t === tab ? 'block' : 'none'; }); document.querySelectorAll('#page-settings .inner-tab').forEach(t => t.classList.remove('active')); if (el) el.classList.add('active'); if (tab === 'company') loadSettings(); if (tab === 'logo') loadSettings(); if (tab === 'sacreds') loadSACreds(); }
+    function switchSettingsTab(tab, el) { if (tab === 'whatsapp' && APP.role !== 'admin') return; ['company', 'logo', 'email', 'whatsapp', 'sacreds'].forEach(t => { const e = $id('settings-' + t); if (e) e.style.display = t === tab ? 'block' : 'none'; }); document.querySelectorAll('#page-settings .inner-tab').forEach(t => t.classList.remove('active')); if (el) el.classList.add('active'); if (tab === 'company') loadSettings(); if (tab === 'logo') loadSettings(); if (tab === 'whatsapp') loadWhatsappSettings(); if (tab === 'sacreds') loadSACreds(); }
     
     async function loadSACreds(){
       try{const r=await callCF('getSuperAdmin',{});$id('saEmail').value=r.email||'';$id('saPass').value='';}catch(e){}
