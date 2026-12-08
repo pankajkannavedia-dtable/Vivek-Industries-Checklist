@@ -3056,7 +3056,7 @@
     // has a real cost even though the work eventually got done.
     // A task that's missed/pending/locked (never completed) contributes its FULL weight as penalty.
     // Plain count scoring: every task counts equally; a done task (on time or late) counts as done.
-    const PRIORITY_WEIGHT = { H: 1.0, M: 1.0, L: 1.0 };
+    const PRIORITY_WEIGHT = { H: 1.0, M: 0.5, L: 0.25 };
     const LATE_FACTOR = 0.3; // late-done tasks lose 30% of a full miss's weight
     function taskWeight(t) { return PRIORITY_WEIGHT[t.priority] !== undefined ? PRIORITY_WEIGHT[t.priority] : PRIORITY_WEIGHT.M; }
     function calcScore(tasks) {
