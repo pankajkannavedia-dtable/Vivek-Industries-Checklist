@@ -194,6 +194,23 @@ function _sheet(name) {
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(SCHEMA[name]); }
   return sh;
 }
+/*** Fast single-row lookup by id: reads only the header + the id column + the one matching row,
+     instead of loading the entire sheet (thousands of rows) like _readAll(). Returns null if not found. ***/
+function _readRowById(name, id) {
+  const sh = _sheet(name);
+  const lastRow = sh.getLastRow(), lastCol = sh.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return null;
+  const hdr = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  const idCol = hdr.indexOf('id');
+  if (idCol < 0) return null;
+  const found = sh.getRange(2, idCol + 1, lastRow - 1, 1).createTextFinder(String(id)).matchEntireCell(true).matchCase(true).findNext();
+  if (!found) return null;
+  const row = found.getRow();
+  const vals = sh.getRange(row, 1, 1, lastCol).getValues()[0];
+  const o = { _row: row };
+  hdr.forEach(function (h, j) { if (h) o[h] = vals[j]; });
+  return o;
+}
 function _readAll(name) {
   const sh = _sheet(name), vals = sh.getDataRange().getValues();
   if (vals.length < 2) return [];
@@ -390,8 +407,8 @@ const OPS = {
       }
       return null;
     }
-    const source = r.sheet === 'Employees' ? _readDoersFromAuth() : _readAll(r.sheet);
-    const rows = source.filter(x => String(x.id) === String(p.id));
+    const fast = r.sheet === 'Employees' ? null : _readRowById(r.sheet, p.id);
+    const rows = fast ? [fast] : (r.sheet === 'Employees' ? _readDoersFromAuth() : _readAll(r.sheet)).filter(x => String(x.id) === String(p.id));
     if (!rows.length) return null;
     const { _row, ...rest } = rows[0];
     Object.keys(rest).forEach(k => rest[k] = _coerce(rest[k]));
@@ -479,8 +496,7 @@ const OPS = {
     }
 
     const sh = _sheet(r.sheet), hdr = SCHEMA[r.sheet];
-    const rows = _readAll(r.sheet);
-    const hit = rows.find(x => String(x.id) === String(p.id));
+    const hit = _readRowById(r.sheet, p.id) || _readAll(r.sheet).find(x => String(x.id) === String(p.id)); // fast path first
     if (hit) {
       const merged = p.merge ? Object.assign({}, hit, p.data) : Object.assign({ id: p.id }, p.data);
       if (r.clientId) merged.clientId = r.clientId;
@@ -1361,6 +1377,22 @@ function _generateDailyTasksLocked(dateOverride) {
   Logger.log(ds + ': generated ' + rows.length + ' task(s)');
   return rows.length;
 } // end of _generateDailyTasksLocked
+
+/*** DIAGNOSTIC — run from the Apps Script editor. Logs, for every active template, whether it is due
+     today, who the doer would be (incl. rotation), and whether a task row for it already exists. ***/
+function debugWhyNotGenerated(templateId) {
+  const ds = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const tmpls = _readAll('Templates').filter(function (t) { return !templateId || String(t.id) === String(templateId); });
+  const todays = _readAll('Tasks').filter(function (t) { return _dstr(t.plannedDate) === ds; });
+  Logger.log('Today = ' + ds + ' | holiday? ' + !!_readAll('Holidays').filter(function (h) { return _dstr(h.date) === ds; }).length + ' | working days = ' + JSON.stringify(_readWorkDays()));
+  tmpls.forEach(function (t) {
+    const isRot = _isRotationTemplate(t);
+    let rotInfo = '';
+    if (isRot) { try { const r = _resolveRotationDoer(t, ds); rotInfo = ' | rotation doer today = ' + r.name + ' (' + r.id + '), day ' + r.dayInTurn + '/' + t.rotationDays + ', anchor createdAt=' + t.createdAt + ' [' + typeof t.createdAt + ']'; } catch (e) { rotInfo = ' | rotation ERROR ' + e.message; } }
+    const rows = todays.filter(function (x) { return String(x.templateId) === String(t.id); });
+    Logger.log(t.id + ' "' + t.name + '" freq=' + t.freq + ' isActive=' + t.isActive + ' rotationEnabled=' + t.rotationEnabled + ' [' + typeof t.rotationEnabled + ']' + ' scheduleConfig=' + t.scheduleConfig + rotInfo + ' | rows for today: ' + rows.length + (rows.length ? ' (' + rows.map(function (x) { return x.id + ':' + x.doerName + ':' + x.status; }).join(', ') + ')' : ''));
+  });
+}
 
 /*** RUN ONCE — installs the nightly trigger ***/
 function installDailyTrigger() {

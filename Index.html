@@ -2414,7 +2414,11 @@
       const ok = await clapConfirm({ title: 'Undo this task?', msg: 'This marks it pending again and removes the completion record.', yesLabel: 'Undo', yesClass: 'btn-ghost', type: 'warning' });
       if (!ok) return;
       try {
+        // Read the completion details first so the audit log can record who/when before they are cleared
+        let prev = {};
+        try { prev = (await db.doc('clients/' + APP.clientId + '/tasks/' + taskId).get()).data() || {}; } catch (e) { }
         await db.doc('clients/' + APP.clientId + '/tasks/' + taskId).update({ status: 'pending', actualTime: null, doneBy: null, completedAt: null });
+        writeAudit('Undid task: ' + (prev.name || taskId) + (prev.doneBy ? ' (was done by ' + prev.doneBy + (prev.completedAt || prev.actualTime ? ' at ' + (prev.completedAt || prev.actualTime) : '') + ')' : ''), 'task_undo');
         const t = APP.todayTasks.find(x => x.id === taskId); if (t) t.status = 'pending';
         IDB.del('clap_tasks_' + APP.clientId);
         toast('↩ Undone', 'success');
@@ -2880,7 +2884,7 @@
       const tasks = APP.todayTasks;
 
       // ── 1. WEEKLY AVG (in hero card) ──────────────────────────
-          wa.style.color = weeklyTasks.avg === 0 ? '#30d158' : weeklyTasks.avg > -30 ? '#ff9f0a' : '#ff453a';
+      const weeklyTasks = APP._weeklyScoreCache;
       const wa = $id('weeklyAvgScore'); const wd = $id('weeklyAvgDesc');
       if (wa) {
         if (weeklyTasks && weeklyTasks.avg !== undefined) {
@@ -2938,7 +2942,7 @@
             if (twEl) twEl.textContent = tw.total > 0 ? tw.score + '%' : '—';
             if (lwEl) lwEl.textContent = lw.total > 0 ? lw.score + '%' : '—';
             if (dtEl && tw.total > 0 && lw.total > 0) { const delta = tw.score - lw.score; dtEl.textContent = (delta > 0 ? '+' : '') + delta + '%'; dtEl.style.color = delta >= 0 ? 'var(--accent4)' : 'var(--accent3)'; } else if (dtEl) { dtEl.textContent = '—'; dtEl.style.color = 'var(--text-3)'; }
-            if (twEl) twEl.style.color =weeklyTasks.avg === 0 ? '#30d158' : weeklyTasks.avg > -30 ? 'var(--accent5)' : 'var(--accent3)';
+            if (twEl) twEl.style.color = tw.score === 0 && tw.total > 0 ? 'var(--accent4)' : tw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
             if (lwEl) lwEl.style.color =lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
             renderKPIs(); return;
           }
@@ -2976,7 +2980,7 @@
           dtEl.textContent = (delta > 0 ? '+' : '') + delta + '%';
           dtEl.style.color = delta >= 0 ? 'var(--accent4)' : 'var(--accent3)';
         } else if (dtEl) { dtEl.textContent = '—'; dtEl.style.color = 'var(--text-3)'; }
-        if (twEl) twEl.style.color =weeklyTasks.avg === 0 ? '#30d158' : weeklyTasks.avg > -30 ? 'var(--accent5)' : 'var(--accent3)';
+        if (twEl) twEl.style.color = tw.score === 0 && tw.total > 0 ? 'var(--accent4)' : tw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
         if (lwEl) lwEl.style.color =lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
         try { sessionStorage.setItem('clap_wsc2_' + APP.clientId, JSON.stringify({ ts: Date.now(), wsc: APP._weeklyScoreCache, streak: APP._streak, accIndex: APP._accIndex, tw, lw })); } catch (ex) { }
         renderKPIs();
@@ -3086,6 +3090,7 @@
     }
     async function confirmMarkDone() {
       const taskId = APP.pendingMarkDone; if (!taskId) return;
+      if (APP._mdBusy) return; // already saving — ignore double clicks
       let photoFile = null;
       if ($id('mdPhotoGroup').style.display !== 'none') {
         const pf = $id('mdPhoto').files;
@@ -3097,46 +3102,71 @@
       const notes = $id('mdNotes').value;
       const task = APP.todayTasks.find(t => t.id === taskId);
 
-      // Upload proof photo first (must finish before marking done, since it's required)
-      let proofPhotoUrl = '';
-      if (photoFile) {
-        try {
-          toast('Uploading photo...', 'info');
-          const base64 = await new Promise((res, rej) => {
-            const r = new FileReader();
-            r.onload = e => res(e.target.result.split(',')[1]);
-            r.onerror = () => rej(new Error('Could not read file'));
-            r.readAsDataURL(photoFile);
-          });
-          const up = await callCF('uploadFile', { base64, mime: photoFile.type || 'image/jpeg', name: photoFile.name, prefix: 'proof' });
-          proofPhotoUrl = up.url;
-        } catch (err) {
-          toast('Photo upload failed: ' + err.message + ' — task not marked done.', 'error');
-          return;
+      // ── Keep the modal OPEN with a loading Confirm button until the backend has really saved ──
+      const modalEl = $id('markDoneModal');
+      const confirmBtn = modalEl.querySelector('.modal-footer .btn-success');
+      const cancelBtn = modalEl.querySelector('.modal-footer .btn-ghost');
+      const closeX = modalEl.querySelector('.modal-close');
+      const origLabel = confirmBtn ? confirmBtn.innerHTML : '';
+      const setBusy = function (on) {
+        APP._mdBusy = on;
+        if (confirmBtn) { confirmBtn.disabled = on; confirmBtn.innerHTML = on ? '<span class="clap-spin"></span>Saving…' : origLabel; }
+        if (cancelBtn) cancelBtn.disabled = on;
+        if (closeX) closeX.disabled = on;
+      };
+      // Fail loudly instead of hanging forever if the server never answers
+      const withTimeout = function (promise, ms, what) {
+        return Promise.race([promise, new Promise(function (_, rej) { setTimeout(function () { rej(new Error(what + ' timed out after ' + (ms / 1000) + 's — the backend did not respond')); }, ms); })]);
+      };
+      setBusy(true);
+      try {
+        // Upload proof photo first (must finish before marking done, since it's required)
+        let proofPhotoUrl = '';
+        if (photoFile) {
+          try {
+            const base64 = await new Promise((res, rej) => {
+              const r = new FileReader();
+              r.onload = e => res(e.target.result.split(',')[1]);
+              r.onerror = () => rej(new Error('Could not read file'));
+              r.readAsDataURL(photoFile);
+            });
+            const up = await withTimeout(callCF('uploadFile', { base64, mime: photoFile.type || 'image/jpeg', name: photoFile.name, prefix: 'proof' }), 90000, 'Photo upload');
+            proofPhotoUrl = up.url;
+          } catch (err) {
+            toast('Photo upload failed: ' + err.message + ' — task not marked done.', 'error');
+            return;
+          }
         }
-      }
 
-      if (task) { task.status = 'done'; task.doneBy = doneBy; task.actualTime = actualTime; task.notes = notes; task.completedAt = new Date().toISOString(); task.proofPhotoUrl = proofPhotoUrl || task.proofPhotoUrl; }
-      closeModal('markDoneModal');
-      IDB.del('clap_tasks_' + APP.clientId); // invalidate cache — prevent a stale pre-done snapshot from reappearing on reload
-      const igIdx = (APP.importedTaskGroups || []).findIndex(x => x.id === taskId);
-      if (igIdx >= 0) { APP.importedTaskGroups[igIdx].status = 'done'; APP.importedTaskGroups[igIdx].doneBy = doneBy; }
-      // Row exists in the All Pending table (any date, not just today) — remove it immediately, optimistically.
-      // Do NOT re-fetch here — the background write below hasn't necessarily completed yet, and re-querying
-      // too early would read the still-pending status back and re-insert the row we just removed.
-      const rowEl = document.getElementById('trow-' + taskId);
-      if (rowEl) rowEl.remove();
-      if ($id('tabPendingCount')) {
-        const n = parseInt($id('tabPendingCount').textContent, 10);
-        if (!isNaN(n) && n > 0) $id('tabPendingCount').textContent = n - 1;
-      }
+        // ── Write to the backend and WAIT for it ───────────────────────────
+        const completedAt = new Date().toISOString();
+        const updatePayload = { status: 'done', doneBy, notes, actualTime, completedAt };
+        if (proofPhotoUrl) updatePayload.proofPhotoUrl = proofPhotoUrl;
+        const ref = db.doc('clients/' + APP.clientId + '/tasks/' + taskId);
+        await withTimeout(ref.update(updatePayload), 60000, 'Saving');
+        // Read back to confirm the backend really stored it
+        const snap = await withTimeout(ref.getNow(), 60000, 'Verifying');
+        const saved = snap.data() || {};
+        if (!snap.exists || saved.status !== 'done') throw new Error('Backend did not save the task as done (status is "' + (saved.status || 'missing') + '")');
 
-      // ── INSTANT: rewrite entire row in one shot ──────────────────
-      const row = $id('tr-' + taskId);
-      if (row && task) {
-        const late = isLate(task);
-        row.className = 'task-row done';
-        row.innerHTML = `
+        // ── Saved. NOW update the screen ──────────────────────────────────
+        if (task) { task.status = 'done'; task.doneBy = doneBy; task.actualTime = actualTime; task.notes = notes; task.completedAt = completedAt; task.proofPhotoUrl = proofPhotoUrl || task.proofPhotoUrl; }
+        closeModal('markDoneModal');
+        IDB.del('clap_tasks_' + APP.clientId); // invalidate cache so a stale pre-done snapshot can't reappear on reload
+        cacheClear('week:' + APP.clientId); cacheClear('breakdown:' + APP.clientId);
+        const igIdx = (APP.importedTaskGroups || []).findIndex(x => x.id === taskId);
+        if (igIdx >= 0) { APP.importedTaskGroups[igIdx].status = 'done'; APP.importedTaskGroups[igIdx].doneBy = doneBy; }
+        const rowEl = document.getElementById('trow-' + taskId);
+        if (rowEl) rowEl.remove();
+        if ($id('tabPendingCount')) {
+          const n = parseInt($id('tabPendingCount').textContent, 10);
+          if (!isNaN(n) && n > 0) $id('tabPendingCount').textContent = n - 1;
+        }
+        const row = $id('tr-' + taskId);
+        if (row && task) {
+          const late = isLate(task);
+          row.className = 'task-row done';
+          row.innerHTML = `
       <div class="task-check done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg></div>
       <div style="flex:1;min-width:0">
         <div class="task-name">${task.name}</div>
@@ -3147,27 +3177,20 @@
         ${late ? '<span class="late-badge">LATE</span>' : ''}
         <button class="btn btn-ghost btn-sm" onclick="undoTask('${taskId}')">↩</button>
       </div>`;
-      }
-      renderKPIs();
-      renderActivityFeed();
-      renderTodayTasksTable();
-      toast('Done!', 'success');
-
-      // ── Write to Firestore in background ────────────────────────
-      // Invalidate caches affected by this task completion
-      cacheClear('week:' + APP.clientId); cacheClear('breakdown:' + APP.clientId);
-      const updatePayload = { status: 'done', doneBy, notes, actualTime, completedAt: new Date().toISOString() };
-      if (proofPhotoUrl) updatePayload.proofPhotoUrl = proofPhotoUrl;
-      db.doc('clients/' + APP.clientId + '/tasks/' + taskId).update(updatePayload).then(function () {
+        }
+        // The task IS saved at this point — a display glitch must never be reported as "Not saved"
+        [renderKPIs, renderActivityFeed, renderTodayTasksTable].forEach(function (fn) { try { fn(); } catch (e) { console.error('post-save refresh:', fn.name, e); } });
+        toast('Saved ✓', 'success');
         writeAudit('Marked task done: ' + (task && task.name || taskId) + (proofPhotoUrl ? ' (with photo proof)' : ''), 'task_done');
         try { const s = JSON.parse(localStorage.getItem('clap_sess') || '{}'); s.savedAt = Date.now(); localStorage.setItem('clap_sess', JSON.stringify(s)); } catch (e) { }
-        // Now safe to re-sync the All Pending view — the write has actually landed
         if ($id('tasks-pending') && $id('tasks-pending').style.display !== 'none') renderAllPendingTable();
-      }).catch(function (err) {
-        if (task) { task.status = 'pending'; task.doneBy = undefined; }
-        renderTaskList(); renderKPIs(); renderTodayTasksTable();
-        toast('Save failed — please retry', 'error');
-      });
+      } catch (err) {
+        // Not saved: modal stays open so nothing is lost, and the user can retry
+        console.error('markDone save failed:', err);
+        toast('Not saved — ' + ((err && err.message) || 'please retry'), 'error');
+      } finally {
+        setBusy(false);
+      }
     }
     // Staff requests PC to mark task as done — writes to actLog as a notification
     async function requestTaskDone(taskId) {
@@ -3314,14 +3337,22 @@
     }
 
     async function undoTask(taskId) {
+      if (APP._saving && APP._saving[taskId]) return; // already saving this task
       const task = APP.todayTasks.find(t => t.id === taskId);
+      // Capture the completion details BEFORE they are cleared — for the audit log and to restore on failure
+      const prev = task ? { status: task.status, doneBy: task.doneBy, actualTime: task.actualTime, completedAt: task.completedAt } : null;
+      const prevDoneBy = prev && prev.doneBy || '', prevAt = prev && (prev.completedAt || prev.actualTime) || '';
       if (task) { task.status = 'pending'; task.doneBy = undefined; task.actualTime = undefined; task.completedAt = undefined; }
+      APP._saving = APP._saving || {}; APP._saving[taskId] = true;
+      IDB.del('clap_tasks_' + APP.clientId);
 
-      // ── INSTANT: rewrite entire row ──────────────────────────────
-      const row = $id('tr-' + taskId);
-      if (row && task) {
-        row.className = 'task-row';
-        row.innerHTML = `
+      // Screen updates must NEVER be able to block or abort the backend save, so they are isolated here
+      const refreshUI = function () {
+        try {
+          const row = $id('tr-' + taskId);
+          if (row && task) {
+            row.className = 'task-row';
+            row.innerHTML = `
       <div class="task-check" onclick="handleTaskCheck('${taskId}')"></div>
       <div style="flex:1;min-width:0">
         <div class="task-name">${task.name}</div>
@@ -3330,18 +3361,37 @@
       <div class="task-right">
         ${task.priority ? `<span class="badge pri-${task.priority}" style="padding:2px 6px;font-size:0.68rem">${task.priority === 'H' ? 'HIGH' : task.priority === 'M' ? 'MED' : 'LOW'}</span>` : ''}
       </div>`;
-      }
-      renderKPIs();
-      renderTodayTasksTable();
-      toast('↩ Undone', 'info');
-      IDB.del('clap_tasks_' + APP.clientId);
+          }
+        } catch (e) { console.error('undo row refresh:', e); }
+        try { renderKPIs(); } catch (e) { console.error('undo renderKPIs:', e); }
+        try { renderTodayTasksTable(); } catch (e) { console.error('undo renderTodayTasksTable:', e); }
+      };
+      refreshUI();
+      toast('Saving to backend…', 'info');
 
-      // ── Write to Firestore in background ────────────────────────
-      db.doc('clients/' + APP.clientId + '/tasks/' + taskId).update({ status: 'pending', actualTime: null, doneBy: null, completedAt: null }).catch(function (err) {
-        if (task) { task.status = 'done'; }
-        renderTaskList(); renderKPIs(); renderTodayTasksTable();
-        toast('Undo failed — please retry', 'error');
-      });
+      // ── Write to the backend, then verify it really changed ─────────────
+      try {
+        const ref = db.doc('clients/' + APP.clientId + '/tasks/' + taskId);
+        const withTimeout = function (promise, ms, what) {
+          return Promise.race([promise, new Promise(function (_, rej) { setTimeout(function () { rej(new Error(what + ' timed out after ' + (ms / 1000) + 's — the backend did not respond')); }, ms); })]);
+        };
+        await withTimeout(ref.update({ status: 'pending', actualTime: null, doneBy: null, completedAt: null }), 60000, 'Saving');
+        const snap = await withTimeout(ref.getNow(), 60000, 'Verifying');
+        const saved = snap.data() || {};
+        if (!snap.exists || saved.status === 'done') throw new Error('Backend did not save the undo (status is still "' + (saved.status || 'missing') + '")');
+        delete APP._saving[taskId];
+        cacheClear('week:' + APP.clientId); cacheClear('breakdown:' + APP.clientId);
+        refreshUI();
+        toast('Undo saved ✓', 'success');
+        writeAudit('Undid task: ' + (task && task.name || taskId) + (prevDoneBy ? ' (was done by ' + prevDoneBy + (prevAt ? ' at ' + prevAt : '') + ')' : ''), 'task_undo');
+      } catch (err) {
+        console.error('undo failed:', err);
+        delete APP._saving[taskId];
+        if (task && prev) { task.status = prev.status; task.doneBy = prev.doneBy; task.actualTime = prev.actualTime; task.completedAt = prev.completedAt; }
+        try { renderTaskList(); } catch (e) { }
+        refreshUI();
+        toast('Undo not saved — ' + ((err && err.message) || 'please retry'), 'error');
+      }
     }
 
     // ═══════════════════════════════════════
@@ -3925,10 +3975,15 @@
       }) };
       if (!$id('todayTasksTbody')) return;
       $id('todayTasksTbody').innerHTML = tasks.map(function (t) {
-        const statusBadge = t.status === 'done'
+        const _saving = !!(APP._saving && APP._saving[t.id]);
+        const statusBadge = _saving
+          ? '<span class="badge badge-orange"><span class="clap-spin"></span>Saving…</span>'
+          : t.status === 'done'
           ? '<span class="badge badge-green">✓ Done</span>' + (isLate(t) ? '&nbsp;<span class="late-badge">LATE</span>' : '')
           : '<span class="badge badge-red">Pending</span>' + _waBadge(t.id);
-        const doneAction = canDone && t.status !== 'done'
+        const doneAction = _saving
+          ? '<button class="btn btn-ghost btn-sm btn-saving" disabled style="white-space:nowrap;padding:6px 12px"><span class="clap-spin"></span>Saving…</button>'
+          : canDone && t.status !== 'done'
           ? '<button class="btn btn-success btn-sm taskQMDone" data-tid="' + t.id + '" style="white-space:nowrap;padding:6px 12px">✓ Done</button>'
           : canDone && t.status === 'done'
             ? '<button class="btn btn-ghost btn-sm taskUndoBtn" data-tid="' + t.id + '" style="white-space:nowrap;padding:6px 12px">↩ Undo</button>'
@@ -4110,7 +4165,7 @@
           if (APP.editingTaskId) { await db.doc('clients/' + APP.clientId + '/templates/' + APP.editingTaskId).set(tmplData, { merge: true }); }
           else { await db.collection('clients/' + APP.clientId + '/templates').add({ ...tmplData, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); }
         }
-        if (!APP.editingTaskId) { try { await callCF('runGeneratorNow', {}); } catch (genErr) { console.error('Immediate generation failed:', genErr); } } APP._tmplLoaded = false; APP._importedLoaded = false; APP._importedTs = 0; IDB.del('clap_tmpl_' + APP.clientId); IDB.del('clap_tasks_' + APP.clientId); try { sessionStorage.removeItem('clap_tmpl_' + APP.clientId); } catch (ex) { } await loadTemplatesData(); await loadImportedTasksData(); renderTasks(); updateTaskTabCounts();
+        if (!APP.editingTaskId) { try { await callCF('runGeneratorNow', {}); } catch (genErr) { console.error('Immediate generation failed:', genErr); toast('Template saved, but creating today\'s task failed: ' + ((genErr && genErr.message) || genErr), 'error'); } } APP._tmplLoaded = false; APP._importedLoaded = false; APP._importedTs = 0; IDB.del('clap_tmpl_' + APP.clientId); IDB.del('clap_tasks_' + APP.clientId); try { sessionStorage.removeItem('clap_tmpl_' + APP.clientId); } catch (ex) { } await loadTemplatesData(); await loadImportedTasksData(); renderTasks(); updateTaskTabCounts();
         let propagated = 0;
         if (APP.editingTaskId) propagated = await propagateTemplateEditToInstances(APP.editingTaskId, tmplData);
         writeAudit((APP.editingTaskId ? 'Edited' : 'Added') + ' task template: ' + name + (propagated ? ' (updated ' + propagated + ' scheduled instance(s))' : ''), 'settings');

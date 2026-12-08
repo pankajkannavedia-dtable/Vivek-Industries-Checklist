@@ -29,6 +29,19 @@
     };
   })();
 
+  /* Single un-batched call — used for writes so they never wait behind a slow batch of queries */
+  function _gsNow(op, payload) {
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          const r = Array.isArray(res) ? res[0] : null;
+          r && r.ok ? resolve(r.data) : reject(new Error(r ? r.error : 'Server returned no response for op "' + op + '"'));
+        })
+        .withFailureHandler(reject)
+        .apiBatch([{ op: op, payload: payload }]);
+    });
+  }
+
   /* ── Firestore-compatible shim ── */
   function _snap(rows, path) {
     return {
@@ -68,8 +81,9 @@
     return {
       id, path: path + '/' + id,
       get() { return _gs('getDoc', { path, id }).then(d => ({ exists: !!d, id, data: () => d || {} })); },
+      getNow() { return _gsNow('getDoc', { path, id }).then(d => ({ exists: !!d, id, data: () => d || {} })); },
       set(data, opt) { return _gs('set', { path, id, data, merge: !!(opt && opt.merge) }); },
-      update(data) { return _gs('update', { path, id, data }); },
+      update(data) { return _gsNow('update', { path, id, data }); },
       delete() { return _gs('del', { path, id }); },
       collection(sub) { return _q(path + '/' + id + '/' + sub); }
     };

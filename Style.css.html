@@ -4118,4 +4118,8 @@
     :root { --ui-zoom: 0.75; }
     html { zoom: var(--ui-zoom); }
   }
+  /* "Saving to backend" loader shown on a task's Done/Undo button until the server confirms the write */
+  @keyframes clap-spin { to { transform: rotate(360deg); } }
+  .clap-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: clap-spin 0.7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  .btn-saving { opacity: 0.75; cursor: wait; pointer-events: none; }
 </style>
