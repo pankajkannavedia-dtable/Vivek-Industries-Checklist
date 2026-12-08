@@ -1998,7 +1998,7 @@
       hint.textContent = v.ok ? '✓ Strong enough' : '⚠ ' + v.msg;
       hint.style.color = v.ok ? 'var(--accent4)' : 'var(--accent3)';
     }
-    const today = () => new Date().toISOString().split('T')[0];
+    const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; // FIX: local date, not UTC
     // Safely convert either a Firestore Timestamp (.toDate()) or a plain ISO string (from the shim) into a Date
     function tsToDate(ts) {
       if (!ts) return null;
@@ -2122,12 +2122,12 @@
         { id: 'tasks', label: 'Tasks', icon: 'check-square' },
         { id: 'reports', label: 'Reports', icon: 'bar-chart' },
         { id: 'holidays', label: 'Holidays', icon: 'calendar' },
-        { id: 'ai', label: 'AI Insights', icon: 'cpu' },
+        // { id: 'ai', label: 'AI Insights', icon: 'cpu' },   // hidden
         { id: 'automations', label: 'Automations', icon: 'zap' },
-        { id: 'activity', label: 'Audit & Activity', icon: 'activity' },
+        // { id: 'activity', label: 'Audit & Activity', icon: 'activity' },   // hidden
         { id: 'settings', label: 'Settings', icon: 'settings' },
       ],
-      pc: [{ id: 'dashboard', label: 'Dashboard', icon: 'grid' }, { id: 'employees', label: 'Employees', icon: 'users' }, { id: 'tasks', label: 'Tasks', icon: 'check-square' }, { id: 'holidays', label: 'Holidays', icon: 'calendar' }, { id: 'activity', label: 'Audit & Activity', icon: 'activity' }],
+      pc: [{ id: 'dashboard', label: 'Dashboard', icon: 'grid' }, { id: 'employees', label: 'Employees', icon: 'users' }, { id: 'tasks', label: 'Tasks', icon: 'check-square' }, { id: 'holidays', label: 'Holidays', icon: 'calendar' } /* Audit & Activity hidden */],
       staff: [{ id: 'dashboard', label: 'My Tasks', icon: 'check-square' }],
     };
 
@@ -2198,7 +2198,7 @@
           IDB.del('clap_tasks_' + APP.clientId);
           try { sessionStorage.removeItem('clap_emp_' + APP.clientId); } catch (ex) { }
           try { sessionStorage.removeItem('clap_tmpl_' + APP.clientId); } catch (ex) { }
-          try { sessionStorage.removeItem('clap_wsc_' + APP.clientId); } catch (ex) { }
+          try { sessionStorage.removeItem('clap_wsc2_' + APP.clientId); } catch (ex) { }
           try { sessionStorage.removeItem('clap_logo_' + APP.clientId); } catch (ex) { }
           cacheClear(); // wipes the in-memory _CACHE object entirely (week reports, activity log, weekly chart, automations)
         }
@@ -2428,12 +2428,17 @@
         // Bidirectional swap lookup for a given date — mirrors the backend's swapFor() in generateDailyTasks.
     function _swapForDate(swaps, doerId, ds) {
       const s = (swaps || []).find(function (x) {
-        return x.status === 'active' && ds >= x.startDate && ds <= x.endDate &&
-          (String(x.fromDoerId) === String(doerId) || String(x.toDoerId) === String(doerId));
+                return x.status === 'active' && ds >= x.startDate && ds <= x.endDate &&
+          String(x.fromDoerId) === String(doerId);
       });
       if (!s) return null;
-      const isFrom = String(s.fromDoerId) === String(doerId);
-      return { toDoerId: isFrom ? s.toDoerId : s.fromDoerId, toDoerName: isFrom ? s.toDoerName : s.fromDoerName };
+      return { toDoerId: s.toDoerId, toDoerName: s.toDoerName };
+      //   return x.status === 'active' && ds >= x.startDate && ds <= x.endDate &&
+      //     (String(x.fromDoerId) === String(doerId) || String(x.toDoerId) === String(doerId));
+      // });
+      // if (!s) return null;
+      // const isFrom = String(s.fromDoerId) === String(doerId);
+      // return { toDoerId: isFrom ? s.toDoerId : s.fromDoerId, toDoerName: isFrom ? s.toDoerName : s.fromDoerName };
     }
     // Rotation — mirrors backend _isRotationTemplate / _resolveRotationDoer exactly.
     function _isRotationTemplateClient(t) {
@@ -2459,7 +2464,7 @@
       if (freq === 'D') return dow === 0 ? [] : dfltTimes;
       if (freq === 'W') { const dd = (cfg && cfg.days && cfg.days.length) ? cfg.days : [1]; return dd.indexOf(dow) === -1 ? [] : dfltTimes; }
       if (freq === 'M') { const dts = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1]; return dts.indexOf(dom) === -1 ? [] : dfltTimes; }
-      if (freq === 'Q') { if (mon % 3 !== 0) return []; const dts = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1]; return dts.indexOf(dom) === -1 ? [] : dfltTimes; }
+      if (freq === 'Q') { const _qm = parseInt(cfg && cfg.qMonth, 10); if (mon % 3 !== ((_qm >= 1 && _qm <= 3) ? _qm - 1 : 0)) return []; const dts = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1]; return dts.indexOf(dom) === -1 ? [] : dfltTimes; }
       if (freq === 'Y') { const dts = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [{ month: 1, day: 1 }]; return dts.some(function (d) { return (d.month - 1) === mon && d.day === dom; }) ? dfltTimes : []; }
       return [];
     }
@@ -2859,9 +2864,9 @@
       // Batch DOM updates — use patchText to skip if unchanged
       patchText('heroScore', total === 0 ? '—' : score + '%');
       const sc = $id('heroScore');
-      if (sc) sc.style.color = score === 0 && total > 0 ? '#1a8a4a' : score > -30 ? '#d4820a' : '#c0392b';
-      patchText('heroDesc', total === 0 ? 'No tasks scheduled today' : score === 0 ? 'Perfect! All tasks done.' : pending + ' remaining · ' + doneCount + '/' + total + ' done');
-      const hb = $id('heroBadges'); if (hb) hb.innerHTML = (score === 0 && total > 0) ? '<span class="badge badge-green">Perfect Today</span>' : '';
+      if (sc) sc.style.color = score === 100 && total > 0 ? '#1a8a4a' : score > 70 ? '#d4820a' : '#c0392b';
+      patchText('heroDesc', total === 0 ? 'No tasks scheduled today' : score === 100 ? 'Perfect! All tasks done.' : pending + ' remaining · ' + doneCount + '/' + total + ' done');
+      const hb = $id('heroBadges'); if (hb) hb.innerHTML = (score === 100 && total > 0) ? '<span class="badge badge-green">Perfect Today</span>' : '';
       const pf = $id('todayProgressFill'); if (pf) pf.style.width = (total > 0 ? Math.round((doneCount / total) * 100) : 0) + '%';
       updateTaskTabCounts();
       renderWOWWidgets();
@@ -2875,12 +2880,12 @@
       const tasks = APP.todayTasks;
 
       // ── 1. WEEKLY AVG (in hero card) ──────────────────────────
-      const weeklyTasks = APP._weeklyScoreCache;
+          wa.style.color = weeklyTasks.avg === 100 ? '#30d158' : weeklyTasks.avg > 70 ? '#ff9f0a' : '#ff453a';
       const wa = $id('weeklyAvgScore'); const wd = $id('weeklyAvgDesc');
       if (wa) {
         if (weeklyTasks && weeklyTasks.avg !== undefined) {
           wa.textContent = weeklyTasks.avg + '%';
-          wa.style.color = weeklyTasks.avg === 0 ? '#30d158' : weeklyTasks.avg > -30 ? '#ff9f0a' : '#ff453a';
+          wa.style.color =weeklyTasks.avg === 100 ? '#30d158' : weeklyTasks.avg > 70 ? '#ff9f0a' : '#ff453a';
           if (wd) wd.textContent = weeklyTasks.trend > 0 ? '↑ improving' : weeklyTasks.trend < 0 ? '↓ declining' : '→ stable';
         } else { wa.textContent = '—'; if (wd) wd.textContent = 'calculating...'; }
       }
@@ -2925,7 +2930,7 @@
     async function loadWeeklyScoreCache() {
       if (!APP.clientId) return;
       try {
-        const c = sessionStorage.getItem('clap_wsc_' + APP.clientId); if (c) {
+        const c = sessionStorage.getItem('clap_wsc2_' + APP.clientId); if (c) {
           const p = JSON.parse(c); if (p.ts && Date.now() - p.ts < 1800000) {
             APP._weeklyScoreCache = p.wsc; APP._streak = p.streak; APP._accIndex = p.accIndex;
             const tw = p.tw || { score: 0, total: 0 }; const lw = p.lw || { score: 0, total: 0 };
@@ -2933,8 +2938,8 @@
             if (twEl) twEl.textContent = tw.total > 0 ? tw.score + '%' : '—';
             if (lwEl) lwEl.textContent = lw.total > 0 ? lw.score + '%' : '—';
             if (dtEl && tw.total > 0 && lw.total > 0) { const delta = tw.score - lw.score; dtEl.textContent = (delta > 0 ? '+' : '') + delta + '%'; dtEl.style.color = delta >= 0 ? 'var(--accent4)' : 'var(--accent3)'; } else if (dtEl) { dtEl.textContent = '—'; dtEl.style.color = 'var(--text-3)'; }
-            if (twEl) twEl.style.color = tw.score === 0 && tw.total > 0 ? 'var(--accent4)' : tw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
-            if (lwEl) lwEl.style.color = lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
+            if (twEl) twEl.style.color =weeklyTasks.avg === 100 ? '#30d158' : weeklyTasks.avg > 70 ? 'var(--accent5)' : 'var(--accent3)';
+            if (lwEl) lwEl.style.color =lw.score === 100 && lw.total > 0 ? 'var(--accent4)' : lw.score > 70 ? 'var(--accent5)' : 'var(--accent3)';
             renderKPIs(); return;
           }
         }
@@ -2944,13 +2949,13 @@
         for (let w = 0; w < 5; w++) {
           const s = new Date(); s.setDate(s.getDate() - (w * 7 + s.getDay()));
           const e = new Date(s); e.setDate(e.getDate() + 6);
-          wks.push({ ds: s.toISOString().split('T')[0], de: e.toISOString().split('T')[0] });
+          wks.push({ ds: _ymdLocal(s), de: _ymdLocal(e) });
         }
         const results = await Promise.all(wks.map(async wk => {
           try {
             const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', wk.ds).where('plannedDate', '<=', wk.de).limit(2000).get();
             const ts = snap.docs.map(d => d.data()); const tot = ts.length; const dn = ts.filter(t => t.status === 'done').length;
-            return { score: tot > 0 ? Math.round(-((tot - dn) / tot) * 100) : 0, total: tot };
+            return { score: tot > 0 ? Math.round((dn / tot) * 100) : 0, total: tot };
           } catch (e) { return { score: 0, total: 0 }; }
         }));
         const valid = results.filter(r => r.total > 0);
@@ -2971,16 +2976,16 @@
           dtEl.textContent = (delta > 0 ? '+' : '') + delta + '%';
           dtEl.style.color = delta >= 0 ? 'var(--accent4)' : 'var(--accent3)';
         } else if (dtEl) { dtEl.textContent = '—'; dtEl.style.color = 'var(--text-3)'; }
-        if (twEl) twEl.style.color = tw.score === 0 && tw.total > 0 ? 'var(--accent4)' : tw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
-        if (lwEl) lwEl.style.color = lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
-        try { sessionStorage.setItem('clap_wsc_' + APP.clientId, JSON.stringify({ ts: Date.now(), wsc: APP._weeklyScoreCache, streak: APP._streak, accIndex: APP._accIndex, tw, lw })); } catch (ex) { }
+        if (twEl) twEl.style.color =weeklyTasks.avg === 100 ? '#30d158' : weeklyTasks.avg > 70 ? 'var(--accent5)' : 'var(--accent3)';
+        if (lwEl) lwEl.style.color =lw.score === 100 && lw.total > 0 ? 'var(--accent4)' : lw.score > 70 ? 'var(--accent5)' : 'var(--accent3)';
+        try { sessionStorage.setItem('clap_wsc2_' + APP.clientId, JSON.stringify({ ts: Date.now(), wsc: APP._weeklyScoreCache, streak: APP._streak, accIndex: APP._accIndex, tw, lw })); } catch (ex) { }
         renderKPIs();
       } catch (e) { console.error('loadWeeklyScoreCache:', e); }
     }
 
     // ── WIDGET INFO POPUPS ──────────────────────────────────────
     const WIDGET_INFO = {
-      score: { title: 'Today\'s CLAP Score', body: 'Your score goes from 0% (perfect — all tasks done) to -100% (everything missed).<br><br><b>Formula:</b> -((missed ÷ total) × 100)<br><br>Example: 10 tasks, 8 done → score is <b>-20%</b><br><br>Weekly Avg shows your average score over the past 7 days.' },
+      score: { title: 'Today\'s CLAP Score', body: 'Your score goes  from 100% (all tasks done) to 0% (nothing done).<br><br><b>Formula:</b> (done ÷ total) × 100<br><br>Example: 10 tasks, 8 done → score is <b>80%</b><br><br>Weekly Avg shows your average score over the past 7 days.' },
       star: { title: 'Star Performer', body: 'The employee who has completed the highest percentage of their tasks today.<br><br>Updates live as tasks are marked done.' },
       nudge: { title: 'Needs Nudge', body: 'The employee with the lowest task completion rate today who still has pending tasks.<br><br>Use this to know who to follow up with immediately.' },
       pulse: { title: 'Team Pulse', body: 'A real-time snapshot of your team right now:<br><br><b>Completed all</b> — done with everything<br><b>In progress</b> — done some, more pending<br><b>Yet to start</b> — no tasks done yet today' },
@@ -3050,8 +3055,9 @@
     // still contributes a partial penalty — LATE_FACTOR of its full-miss weight — since the delay
     // has a real cost even though the work eventually got done.
     // A task that's missed/pending/locked (never completed) contributes its FULL weight as penalty.
-    const PRIORITY_WEIGHT = { H: 1.0, M: 0.5, L: 0.25 };
-    const LATE_FACTOR = 0.3; // late-but-done tasks cost 30% of a full miss, at their priority's weight
+    // Plain count scoring: every task counts equally; a done task (on time or late) counts as done.
+    const PRIORITY_WEIGHT = { H: 1.0, M: 1.0, L: 1.0 };
+    const LATE_FACTOR = 0; // set to 0.3 if late-done tasks should still lose 30%
     function taskWeight(t) { return PRIORITY_WEIGHT[t.priority] !== undefined ? PRIORITY_WEIGHT[t.priority] : PRIORITY_WEIGHT.M; }
     function calcScore(tasks) {
       const list = tasks || [];
@@ -3067,7 +3073,7 @@
           weightedMissed += w; // pending, overdue, or permanently missed — full penalty
         }
       });
-      const score = weightedTotal > 0 ? Math.round(-(weightedMissed / weightedTotal) * 100) : 0;
+      const score = weightedTotal > 0 ? Math.round((1 - weightedMissed / weightedTotal) * 100) : null; // 100% = all done, 0% = nothing done, null = no tasks
       return { total: list.length, done: doneCount, score };
     }
 
@@ -3401,8 +3407,8 @@
         days = dates.map(d => d.toLocaleDateString('en-IN', { weekday: 'short' }));
         if (APP.clientId) {
           scores = await Promise.all(dates.map(async function (d) {
-            const ds = d.toISOString().split('T')[0];
-            try { const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '==', ds).get(); const ts = snap.docs.map(x => x.data()).filter(t => t.isActive !== false); const tot = ts.length, dn = ts.filter(t => t.status === 'done').length; return tot > 0 ? Math.round(-((tot - dn) / tot) * 100) : null; }
+            const ds = _ymdLocal(d);
+            try { const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '==', ds).get(); const ts = snap.docs.map(x => x.data()).filter(t => t.isActive !== false); const tot = ts.length, dn = ts.filter(t => t.status === 'done').length; return tot > 0 ? Math.round((dn / tot) * 100) : null; }
             catch (e) { return null; }
           }));
         } else { scores = dates.map(() => null); }
@@ -3410,7 +3416,7 @@
       }
       const ctx = document.getElementById('weeklyChart'); if (!ctx) return;
       if (weeklyChartInst) weeklyChartInst.destroy();
-      weeklyChartInst = new Chart(ctx, { type: 'line', data: { labels: days, datasets: [{ label: 'Score', data: scores, borderColor: '#0a84ff', backgroundColor: 'rgba(26,74,110,0.12)', borderWidth: 2, pointBackgroundColor: '#0a84ff', pointRadius: 4, tension: 0.4, fill: true }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { color: '#8a93a6', font: { size: 11 } } }, y: { grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { color: '#8a93a6', font: { size: 11 } }, min: -100, max: 0 } } } });
+      weeklyChartInst = new Chart(ctx, { type: 'line', data: { labels: days, datasets: [{ label: 'Score', data: scores, borderColor: '#0a84ff', backgroundColor: 'rgba(26,74,110,0.12)', borderWidth: 2, pointBackgroundColor: '#0a84ff', pointRadius: 4, tension: 0.4, fill: true }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { color: '#8a93a6', font: { size: 11 } } }, y: { grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { color: '#8a93a6', font: { size: 11 } }, min: 0, max: 100 } } } });
     }
 
 
@@ -3425,8 +3431,8 @@
     }
     function renderLeaderboard() {
       const empMap = {}; APP.todayTasks.forEach(t => { if (!t.doerId) return; if (!empMap[t.doerId]) empMap[t.doerId] = { name: t.doerName || t.doerId, total: 0, done: 0 }; empMap[t.doerId].total++; if (t.status === 'done') empMap[t.doerId].done++; });
-      const sorted = Object.values(empMap).map(e => ({ ...e, score: e.total > 0 ? Math.round(-((e.total - e.done) / e.total) * 100) : 0 })).sort((a, b) => b.score - a.score).slice(0, 5);
-      $id('leaderboard').innerHTML = sorted.map((e, i) => `<div class="leader-item"><div class="leader-rank rank-${i < 3 ? i + 1 : 'other'}">${i + 1}</div><div style="flex:1"><div style="font-size:0.85rem;font-weight:600;color:var(--text-1)">${e.name}</div><div style="font-size:0.72rem;color:var(--text-3)">${e.done}/${e.total}</div></div><div style="font-weight:800;font-size:0.9rem;color:${e.score === 0 ? 'var(--accent4)' : e.score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${e.score}%</div></div>`).join('') || '<p style="color:var(--text-3);font-size:0.83rem">No data yet</p>';
+      const sorted = Object.values(empMap).map(e => ({ ...e, score: e.total > 0 ? Math.round((e.done / e.total) * 100) : 0 })).sort((a, b) => b.score - a.score).slice(0, 5);
+      $id('leaderboard').innerHTML = sorted.map((e, i) => `<div class="leader-item"><div class="leader-rank rank-${i < 3 ? i + 1 : 'other'}">${i + 1}</div><div style="flex:1"><div style="font-size:0.85rem;font-weight:600;color:var(--text-1)">${e.name}</div><div style="font-size:0.72rem;color:var(--text-3)">${e.done}/${e.total}</div></div><div style="font-weight:800;font-size:0.9rem;color:${e.score === 100 ? 'var(--accent4)' :  e.score > 70 ? 'var(--accent5)' : 'var(--accent3)'}">${e.score}%</div></div>`).join('') || '<p style="color:var(--text-3);font-size:0.83rem">No data yet</p>';
     }
 
     // ═══════════════════════════════════════
@@ -3566,7 +3572,9 @@
           + '<label>Time *</label><div id="schedTimesList">' + _timeRow((cfg.times && cfg.times[0]) || '09:00', 0) + '</div>';
       } else if (freq === 'Q') {
         const dates = (cfg.dates && cfg.dates.length) ? cfg.dates : [1];
-        html = '<label>Date within each quarter month (Jan/Apr/Jul/Oct) *</label><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 12px;max-width:360px">'
+        html = '<label>Quarter Months *</label><select id="schedQMonth" class="filter-select" style="width:100%;max-width:360px;margin:6px 0 12px">'
+          + [[1, 'Jan / Apr / Jul / Oct'], [2, 'Feb / May / Aug / Nov'], [3, 'Mar / Jun / Sep / Dec']].map(function (o) { return '<option value="' + o[0] + '"' + ((parseInt(cfg.qMonth, 10) || 1) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('')
+          + '</select><label>Date of the month *</label><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 12px;max-width:360px">'
           + Array.from({ length: 31 }, function (_, i) { const d = i + 1; return '<button type="button" class="btn ' + (dates.indexOf(d) > -1 ? 'btn-accent' : 'btn-ghost') + ' btn-xs schedDateBtn" data-date="' + d + '" onclick="toggleSchedDate(this)" style="padding:4px 0">' + d + '</button>'; }).join('')
           + '</div>'
           + '<label>Time *</label><div id="schedTimesList">' + _timeRow((cfg.times && cfg.times[0]) || '09:00', 0) + '</div>';
@@ -3608,7 +3616,9 @@
       if (freq === 'M' || freq === 'Q') {
         const dates = [...document.querySelectorAll('#scheduleConfigWrap .schedDateBtn.btn-accent')].map(b => parseInt(b.dataset.date));
         const times = [...document.querySelectorAll('#scheduleConfigWrap .schedTimeInput')].map(el => el.value).filter(Boolean);
-        return { dates: dates.length ? dates : [1], times: times.length ? times : ['09:00'] };
+        const out = { dates: dates.length ? dates : [1], times: times.length ? times : ['09:00'] };
+        if (freq === 'Q') { const qm = $id('schedQMonth'); out.qMonth = qm ? (parseInt(qm.value, 10) || 1) : 1; }
+        return out;
       }
       if (freq === 'Y') {
         const rows = [...document.querySelectorAll('#scheduleConfigWrap #schedYearlyList > div')];
@@ -3730,7 +3740,7 @@
       APP.importedTaskGroups = [];
       try {
         const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 35);
-        const cutoffStr = cutoff.toISOString().split('T')[0];
+        const cutoffStr = _ymdLocal(cutoff);
         const snap = await db.collection('clients/' + APP.clientId + '/tasks')
           .where('plannedDate', '>=', cutoffStr)
           .limit(2000).get();
@@ -3763,17 +3773,12 @@
     }
     function nextDueDateLabel(t) {
       if (t.isActive === false) return 'Inactive';
-      const freq = t.freq || 'D';
+      // Use the template's real schedule (dates/days) — same rules as the backend generator
+      let cfg = {};
+      try { cfg = t.scheduleConfig ? (typeof t.scheduleConfig === 'string' ? JSON.parse(t.scheduleConfig) : t.scheduleConfig) : {}; } catch (e) { cfg = {}; }
       const d = new Date(); d.setHours(0, 0, 0, 0);
       for (let i = 0; i < 370; i++) {
-        const dow = d.getDay(), dom = d.getDate(), mon = d.getMonth();
-        let due = false;
-        if (freq === 'D') due = dow !== 0;
-        else if (freq === 'W') due = dow === 1;
-        else if (freq === 'M') due = dom === 1;
-        else if (freq === 'Q') due = dom === 1 && mon % 3 === 0;
-        else if (freq === 'Y') due = dom === 1 && mon === 0;
-        if (due) return 'Next: ' + fmtDate(_localDateStr(d));
+        if (_dueTimesClient(t, cfg, d.getDay(), d.getDate(), d.getMonth()).length) return 'Next: ' + fmtDate(_localDateStr(d));
         d.setDate(d.getDate() + 1);
       }
       return '—';
@@ -4105,7 +4110,7 @@
           if (APP.editingTaskId) { await db.doc('clients/' + APP.clientId + '/templates/' + APP.editingTaskId).set(tmplData, { merge: true }); }
           else { await db.collection('clients/' + APP.clientId + '/templates').add({ ...tmplData, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); }
         }
-        APP._tmplLoaded = false; APP._importedLoaded = false; APP._importedTs = 0; IDB.del('clap_tmpl_' + APP.clientId); IDB.del('clap_tasks_' + APP.clientId); try { sessionStorage.removeItem('clap_tmpl_' + APP.clientId); } catch (ex) { } await loadTemplatesData(); await loadImportedTasksData(); renderTasks(); updateTaskTabCounts();
+        if (!APP.editingTaskId) { try { await callCF('runGeneratorNow', {}); } catch (genErr) { console.error('Immediate generation failed:', genErr); } } APP._tmplLoaded = false; APP._importedLoaded = false; APP._importedTs = 0; IDB.del('clap_tmpl_' + APP.clientId); IDB.del('clap_tasks_' + APP.clientId); try { sessionStorage.removeItem('clap_tmpl_' + APP.clientId); } catch (ex) { } await loadTemplatesData(); await loadImportedTasksData(); renderTasks(); updateTaskTabCounts();
         let propagated = 0;
         if (APP.editingTaskId) propagated = await propagateTemplateEditToInstances(APP.editingTaskId, tmplData);
         writeAudit((APP.editingTaskId ? 'Edited' : 'Added') + ' task template: ' + name + (propagated ? ' (updated ' + propagated + ' scheduled instance(s))' : ''), 'settings');
@@ -4288,7 +4293,7 @@
           const frac = n % 1; const totalSec = Math.round(frac * 86400);
           const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
           const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-          return { date: d.toISOString().split('T')[0], time: totalSec > 0 ? hh + ':' + mm : '00:00' };
+          return { date: _ymdLocal(d), time: totalSec > 0 ? hh + ':' + mm : '00:00' };
         }
       }
       // DD/MM/YYYY HH:MM
@@ -4385,7 +4390,7 @@
           const dd = new Date((t.plannedDate || today()) + 'T00:00:00');
           const cfg = { times: [t.plannedTime || '00:00'] };
           if (t.freq === 'W') cfg.days = [dd.getDay()];
-          else if (t.freq === 'M' || t.freq === 'Q') cfg.dates = [dd.getDate()];
+          else if (t.freq === 'M' || t.freq === 'Q') { cfg.dates = [dd.getDate()]; if (t.freq === 'Q') cfg.qMonth = (dd.getMonth() % 3) + 1; } // quarter months follow the import date's month
           else if (t.freq === 'Y') cfg.dates = [{ month: dd.getMonth() + 1, day: dd.getDate() }];
           return {
             name: t.name, dept: t.dept, doerId: t.doerId, doerName: t.doerName,
@@ -4433,7 +4438,7 @@
       const status = $id('printStatusFilter') ? $id('printStatusFilter').value : '';
 
       let startDate = today(), endDate = today();
-      if (dateRange === 'week') { const d = new Date(); d.setDate(d.getDate() - d.getDay()); startDate = d.toISOString().split('T')[0]; const d2 = new Date(d); d2.setDate(d2.getDate() + 6); endDate = d2.toISOString().split('T')[0]; }
+      if (dateRange === 'week') { const d = new Date(); d.setDate(d.getDate() - d.getDay()); startDate = _ymdLocal(d); const d2 = new Date(d); d2.setDate(d2.getDate() + 6); endDate = _ymdLocal(d2); }
 
       if (!APP.clientId) { window.print(); return; }
       try {
@@ -4475,7 +4480,8 @@
       else await loadTrendsReport();
     }
 
-    function getWeekStart() { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return d.toISOString().split('T')[0]; }
+    function _ymdLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function getWeekStart() { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return _ymdLocal(d); } // FIX: local date (was UTC via toISOString → shifted a day in IST)
 
     // Build "This Week (Wk 37)" / "Wk 36 · 31.8.26 – 6.9.26" style options going back N weeks
     function _weeklyFilterOptions(count) {
@@ -4489,7 +4495,7 @@
         const e = new Date(s); e.setDate(e.getDate() + 6);
         const wkNum = _isoWk(s);
         const label = w === 0 ? 'This Week (Wk ' + wkNum + ')' : 'Wk ' + wkNum + ' · ' + fmtShort(s) + ' – ' + fmtShort(e);
-        opts.push({ label, ds: s.toISOString().split('T')[0], de: e.toISOString().split('T')[0] });
+        opts.push({ label, ds: _ymdLocal(s), de: _ymdLocal(e) });
       }
       return opts;
     }
@@ -4536,7 +4542,7 @@
         const score = calcScore(ts).score;
         const _wpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
         const _wcard = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
-        $id('reportKPIs').innerHTML = _wcard(tot, 'Total', 'var(--accent)') + _wcard(dn, 'Completed', 'var(--accent4)') + _wcard(tot - dn, 'Missed', 'var(--accent3)') + _wcard(score + '%', 'Score', score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(dn, tot) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(dot, tot) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(tot - dn, tot) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(tot - dot, tot) + '%', '% Not Done On Time', 'var(--accent5)');
+        $id('reportKPIs').innerHTML = _wcard(tot, 'Total', 'var(--accent)') + _wcard(dn, 'Completed', 'var(--accent4)') + _wcard(dn - dot, 'Delayed', 'var(--accent5)') + _wcard(tot - dn, 'Missed', 'var(--accent3)') +  _wcard(score === null ? '—' : score + '%','Score', score === 100 ? 'var(--accent4)' : score > 70 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(dn, tot) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(dot, tot) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(tot - dn, tot) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(tot - dot, tot) + '%', '% Not Done On Time', 'var(--accent5)');
         $id('reportTable').innerHTML = '<div class="card"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1)">' + escHtml(label) + '</h3><span style="font-size:0.78rem;color:var(--text-3)">' + fmtDate(ds) + ' – ' + fmtDate(de) + '</span></div>';
         // Auto-show the employee breakdown — no extra click needed for a filtered single-period view
         await loadWeekEmpBreakdown(ds, de, label);
@@ -4573,7 +4579,7 @@
         const fmtShort = d => { const dd = d.getDate(); const mm = d.getMonth() + 1; const yy = String(d.getFullYear()).slice(2); return dd + '.' + mm + '.' + yy; };
         const wkNum = _isoWk(s);
         const label = w === 0 ? 'This Week (Wk ' + wkNum + ')' : 'Wk ' + wkNum + ' · ' + fmtShort(s) + ' – ' + fmtShort(e);
-        wks.push({ label, wkNum, ds: s.toISOString().split('T')[0], de: e.toISOString().split('T')[0] });
+        wks.push({ label, wkNum, ds: _ymdLocal(s), de: _ymdLocal(e) });
       }
       const weekData = await Promise.all(wks.map(async (wk) => {
         const cacheKey = 'week:' + APP.clientId + ':' + wk.ds;
@@ -4584,13 +4590,13 @@
           const ts = snap.docs.map(d => d.data()); const tot = ts.length; const dn = ts.filter(t => t.status === 'done').length; const dot = ts.filter(t => t.status === 'done' && !isLate(t)).length;
           const result = { week: wk.label, dr: fmtDate(wk.ds) + ' – ' + fmtDate(wk.de), ds: wk.ds, de: wk.de, total: tot, done: dn, doneOT: dot, score: calcScore(ts).score };
           return cacheSet(cacheKey, result);
-        } catch (e) { return { week: wk.label, dr: '—', ds: wk.ds, de: wk.de, total: 0, done: 0, doneOT: 0, score: 0 }; }
+        } catch (e) { return { week: wk.label, dr: '—', ds: wk.ds, de: wk.de, total: 0, done: 0, doneOT: 0, score: null }; }
       }));
-      const L = weekData[0] || { total: 0, done: 0, doneOT: 0, score: 0 }; // L.score already computed via calcScore() above
+      const L = weekData[0] || { total: 0, done: 0, doneOT: 0, score: null }; // L.score already computed via calcScore() above
       const _wpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
       const _wcard = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
-      const kpisHTML = _wcard(L.total, 'This Week', 'var(--accent)') + _wcard(L.done, 'Completed', 'var(--accent4)') + _wcard(L.total - L.done, 'Missed', 'var(--accent3)') + _wcard(L.score + '%', 'Score', L.score === 0 ? 'var(--accent4)' : L.score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(L.done, L.total) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(L.doneOT || 0, L.total) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(L.total - L.done, L.total) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(L.total - (L.doneOT || 0), L.total) + '%', '% Not Done On Time', 'var(--accent5)');
-      var rows = weekData.map(function (w) { var sc = w.score === 0 ? 'badge-green' : w.score > -30 ? 'badge-gold' : 'badge-red'; return '<tr style="cursor:pointer" onclick="loadWeekEmpBreakdown(\'' + w.ds + '\',\'' + w.de + '\',\'' + escHtml(w.week) + '\')" title="Click for employee breakdown"><td class="td-name" style="color:var(--accent)">' + escHtml(w.week) + '</td><td style="color:var(--text-2)">' + w.dr + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + sc + '">' + w.score + '%</span></td><td style="color:var(--text-3);font-size:0.75rem">View breakdown →</td></tr>'; }).join('');
+      const kpisHTML = _wcard(L.total, 'This Week', 'var(--accent)') + _wcard(L.done, 'Completed', 'var(--accent4)') + _wcard(L.done - (L.doneOT || 0), 'Delayed', 'var(--accent5)') + _wcard(L.total - L.done, 'Missed', 'var(--accent3)') + _wcard(L.score === null ? '—' : L.score + '%', 'Score', L.score === 100 ? 'var(--accent4)' : L.score > 70 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(L.done, L.total) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(L.doneOT || 0, L.total) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(L.total - L.done, L.total) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(L.total - (L.doneOT || 0), L.total) + '%', '% Not Done On Time', 'var(--accent5)');
+      var rows = weekData.map(function (w) {var sc = w.score === 100 ? 'badge-green' : w.score > 70 ? 'badge-gold' : 'badge-red'; return '<tr style="cursor:pointer" onclick="loadWeekEmpBreakdown(\'' + w.ds + '\',\'' + w.de + '\',\'' + escHtml(w.week) + '\')" title="Click for employee breakdown"><td class="td-name" style="color:var(--accent)">' + escHtml(w.week) + '</td><td style="color:var(--text-2)">' + w.dr + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + sc + '">' + (w.score === null ? '—' : w.score + '%') + '</span></td><td style="color:var(--text-3);font-size:0.75rem">View breakdown →</td></tr>'; }).join('');
       const tableHTML = '<div class="card" style="margin-top:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1)">Weekly Summary</h3><span style="font-size:0.78rem;color:var(--text-3)">Click any row for employee breakdown</span></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Date Range</th><th>Total</th><th>Done</th><th>Missed</th><th>Score</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
       $id('reportKPIs').innerHTML = kpisHTML;
       $id('reportTable').innerHTML = tableHTML;
@@ -4608,19 +4614,24 @@
         const byEmp = {};
         tasks.forEach(function (t) {
           if (!t.doerId) return;
-          if (!byEmp[t.doerId]) byEmp[t.doerId] = { id: t.doerId, name: t.doerName || t.doerId, dept: t.dept || '', total: 0, done: 0, notDone: 0 };
+          if (!byEmp[t.doerId]) byEmp[t.doerId] = { id: t.doerId, name: t.doerName || t.doerId, dept: t.dept || '', total: 0, done: 0, notDone: 0, late: 0 };
           byEmp[t.doerId].total++;
-          if (t.status === 'done') byEmp[t.doerId].done++; else byEmp[t.doerId].notDone++;
+          if (t.status === 'done') { byEmp[t.doerId].done++; if (isLate(t)) byEmp[t.doerId].late++; } else byEmp[t.doerId].notDone++;
         });
         Object.keys(byEmp).forEach(function (eid) { byEmp[eid]._tasks = tasks.filter(t => t.doerId === eid); });
         const emps = Object.values(byEmp).sort((a, b) => (b.done / b.total || 0) - (a.done / a.total || 0));
         const pct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
         const rows = emps.map(function (e) {
           const dp = pct(e.done, e.total); const sc = calcScore(e._tasks || []).score;
-          const scb = sc === 0 ? 'badge-green' : sc > -30 ? 'badge-gold' : 'badge-red';
+          // Split score: not-done part / delay part (weighted, same formula as calcScore)
+          let _W = 0, _nd = 0, _dl = 0; (e._tasks || []).forEach(function (t) { const w = taskWeight(t); _W += w; if (t.status !== 'done') _nd += w; else if (isLate(t)) _dl += w * LATE_FACTOR; });
+          const ndP = _W > 0 ? Math.round(_nd / _W * 100) : 0, dlP = _W > 0 ? Math.round(_dl / _W * 100) : 0;
+         const scb = sc === 100 ? 'badge-green' : sc > 70 ? 'badge-gold' : 'badge-red';
           return '<tr><td class="td-name">' + escHtml(e.name) + '</td><td style="font-size:0.82rem;color:var(--text-2)">' + escHtml(e.dept) + '</td>'
             + '<td>' + e.total + '</td><td style="color:var(--accent4);font-weight:700">' + e.done + '</td>'
-            + '<td style="color:var(--accent3)">' + e.notDone + '</td><td><span class="badge ' + scb + '">' + sc + '%</span></td>'
+            + '<td style="color:var(--accent4)">' + (e.done - e.late) + '</td>'
+            + '<td style="color:var(--accent5);font-weight:700">' + e.late + '</td>'
+            + '<td style="color:var(--accent3)">' + e.notDone + '</td><td><span class="badge ' + scb + '" title="Total score: ' + sc + '% (Not Done -' + ndP + '% + Delay -' + dlP + '%)" style="white-space:nowrap">-' + ndP + '% / -' + dlP + '%</span></td>'
             + '<td style="min-width:100px"><div class="prog-bar"><div class="prog-bar-fill" style="width:' + dp + '%"></div></div><div style="font-size:0.7rem;color:var(--text-3);margin-top:2px">' + dp + '%</div></td></tr>';
         }).join('');
         panel.innerHTML = '<div class="card" style="margin-top:8px;border-color:var(--border-glow)">'
@@ -4628,7 +4639,7 @@
           + '<div><h3 style="font-family:var(--font-head);font-size:1.05rem;color:var(--text-1)">Employee Breakdown — ' + escHtml(weekLabel) + '</h3>'
           + '<div style="font-size:0.8rem;color:var(--text-3);margin-top:2px">' + fmtDate(ds) + ' – ' + fmtDate(de) + '</div></div>'
           + '<button class="btn btn-ghost btn-sm" onclick="$id(\'empDrillPanel\').style.display=\'none\'">Close</button></div>'
-          + '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Dept</th><th>Total</th><th>Done</th><th>Missed</th><th>Score</th><th>Progress</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+          + '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Dept</th><th>Total</th><th>Done</th><th style="color:var(--accent4)">On Time</th><th style="color:var(--accent5)">Delayed</th><th>Not Done</th><th title="Score split: Not Done penalty / Delay penalty">Score<div style="font-size:0.62rem;font-weight:500;text-transform:none">(Not Done / Delay)</div></th><th>Progress</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
       } catch (e) { panel.innerHTML = '<div class="card" style="margin-top:8px"><p style="color:var(--text-3)">Error: ' + e.message + '</p></div>'; }
     }
 
@@ -4640,8 +4651,8 @@
       const range = rangeEl ? rangeEl.value : 'week';
       let ds, de = today();
       if (range === 'week') { ds = getWeekStart(); }
-      else if (range === 'month') { const d = new Date(); d.setDate(1); ds = d.toISOString().split('T')[0]; }
-      else if (range === '30d') { const d = new Date(); d.setDate(d.getDate() - 30); ds = d.toISOString().split('T')[0]; }
+      else if (range === 'month') { const d = new Date(); d.setDate(1); ds = _ymdLocal(d); }
+      else if (range === '30d') { const d = new Date(); d.setDate(d.getDate() - 30); ds = _ymdLocal(d); }
       else if (range === 'custom') { ds = $id('empDateFrom') && $id('empDateFrom').value || getWeekStart(); de = $id('empDateTo') && $id('empDateTo').value || today(); }
       try {
         const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', ds).where('plannedDate', '<=', de).get();
@@ -4706,7 +4717,7 @@
           const latePct = pct(e.doneLate, e.total);
           const notDonePct = pct(e.notDone, e.total);
           const score = calcScore(e._tasks || []).score;
-          const sc = score === 0 ? 'badge-green' : score > -30 ? 'badge-gold' : 'badge-red';
+         const sc = score === 100 ? 'badge-green' : score > 70 ? 'badge-gold' : 'badge-red';
           return '<tr style="cursor:pointer" onclick="loadEmpDrillDown(\'' + e.id + '\',\'' + escHtml(e.name) + '\',\'' + ds + '\',\'' + de + '\')">'
             + '<td class="td-name">' + escHtml(e.name) + '<div style="font-size:0.7rem;color:var(--accent)">View details →</div></td>'
             + '<td style="font-size:0.82rem;color:var(--text-2)">' + escHtml(e.dept) + '</td>'
@@ -4757,7 +4768,7 @@
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent4)">${pct(doneOnTime, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done On Time</div><div style="font-size:0.8rem;color:var(--text-2)">${doneOnTime} tasks</div></div>
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent5)">${pct(doneLate, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done Late</div><div style="font-size:0.8rem;color:var(--text-2)">${doneLate} tasks</div></div>
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent3)">${pct(notDone, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Not Done</div><div style="font-size:0.8rem;color:var(--text-2)">${notDone} tasks</div></div>
-          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:${score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${score}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">CLAP Score</div></div>
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color: ${score === 100 ? 'var(--accent4)' : score > 70 ? 'var(--accent5)' : 'var(--accent3)'}">${score === null ? '—' : score + '%'}</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">CLAP Score</div></div>
         </div>
         <div class="table-wrap">
           <table>
@@ -4798,12 +4809,12 @@
         const daysToMon = dow === 0 ? -6 : 1 - dow;
         const refMon = new Date(today_d); refMon.setDate(today_d.getDate() + daysToMon - (offset * 7)); refMon.setHours(0, 0, 0, 0);
         const refSun = new Date(refMon); refSun.setDate(refMon.getDate() + 6);
-        const tw_ds = refMon.toISOString().split('T')[0];
-        const tw_de = refSun.toISOString().split('T')[0];
+        const tw_ds = _ymdLocal(refMon);
+        const tw_de = _ymdLocal(refSun);
         const lastMon = new Date(refMon); lastMon.setDate(refMon.getDate() - 7);
         const lastSun = new Date(lastMon); lastSun.setDate(lastMon.getDate() + 6);
-        const lw_ds = lastMon.toISOString().split('T')[0];
-        const lw_de = lastSun.toISOString().split('T')[0];
+        const lw_ds = _ymdLocal(lastMon);
+        const lw_de = _ymdLocal(lastSun);
 
         // Build week selector dropdown (current + last 12 weeks)
         const _mns = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -4818,8 +4829,8 @@
 
         // Fetch data
         const [lwSnap, twSnap, promisesDoc] = await Promise.all([
-          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', lw_ds).where('plannedDate', '<=', lw_de).limit(500).get(),
-          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', tw_ds).where('plannedDate', '<=', tw_de).limit(500).get(),
+          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', lw_ds).where('plannedDate', '<=', lw_de).limit(5000).get(),
+          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', tw_ds).where('plannedDate', '<=', tw_de).limit(5000).get(),
           db.doc('clients/' + APP.clientId + '/settings/weeklyPromises').get()
         ]);
         const promises_data = promisesDoc.exists ? promisesDoc.data() : {};
@@ -4889,7 +4900,7 @@
           const lwPromise = _promText(lwEntry); const twPromise = _promText(twEntry);
           const lwNum = parseInt(lwPromise);
           const lwKept = lwPromise && lwScore !== null && !isNaN(lwNum) ? (lwScore >= lwNum ? true : false) : null;
-          const lwBadge = lwScore === null ? '<span style="color:var(--text-3)">No tasks</span>' : '<span class="badge ' + (lwScore === 0 ? 'badge-green' : lwScore > -30 ? 'badge-gold' : 'badge-red') + '">' + lwScore + '%</span>' + (lwKept === true ? ' Done' : lwKept === false ? ' Missed' : '');
+          const lwBadge = lwScore === null ? '<span style="color:var(--text-3)">No tasks</span>' : '<span class="badge ' + (lwScore === 100 ? 'badge-green' : lwScore > 70 ? 'badge-gold' : 'badge-red') + '">' + lwScore + '%</span>' + (lwKept === true ? ' Done' : lwKept === false ? ' Missed' : '');
           const twBadge = e.tw.total > 0 ? '<div class="prog-bar" style="width:120px"><div class="prog-bar-fill" style="width:' + Math.round((e.tw.done / e.tw.total) * 100) + '%"></div></div><div style="font-size:0.72rem;color:var(--text-3);margin-top:2px">' + e.tw.done + '/' + e.tw.total + ' done</div>' : '<span style="color:var(--text-3);font-size:0.8rem">No tasks yet</span>';
           const twMeta = (twEntry && typeof twEntry === 'object' && twEntry.by) ? '<div style="font-size:0.66rem;color:var(--text-3);margin-top:3px">by ' + escHtml(twEntry.by) + (twEntry.at ? ' · ' + new Date(twEntry.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '</div>' : '';
           return '<tr>'
@@ -4959,9 +4970,9 @@
       const empSel = $id('histEmpSel') && $id('histEmpSel').value || '';
       const histRange = $id('histRange') && $id('histRange').value || '30d';
       let ds, de = today();
-      if (histRange === '7d') { const d = new Date(); d.setDate(d.getDate() - 7); ds = d.toISOString().split('T')[0]; }
-      else if (histRange === '30d') { const d = new Date(); d.setDate(d.getDate() - 30); ds = d.toISOString().split('T')[0]; }
-      else if (histRange === '90d') { const d = new Date(); d.setDate(d.getDate() - 90); ds = d.toISOString().split('T')[0]; }
+      if (histRange === '7d') { const d = new Date(); d.setDate(d.getDate() - 7); ds = _ymdLocal(d); }
+      else if (histRange === '30d') { const d = new Date(); d.setDate(d.getDate() - 30); ds = _ymdLocal(d); }
+      else if (histRange === '90d') { const d = new Date(); d.setDate(d.getDate() - 90); ds = _ymdLocal(d); }
       else if (histRange === 'custom') { ds = $id('histDateFrom') && $id('histDateFrom').value || getWeekStart(); de = $id('histDateTo') && $id('histDateTo').value || today(); }
       // Build employee dropdown
       const depts = [...new Set(APP.employees.map(e => e.dept).filter(Boolean))];
@@ -4995,7 +5006,7 @@
         const byWeek = {};
         tasks.forEach(function (t) {
           const d = new Date(t.plannedDate); const sun = new Date(d); sun.setDate(d.getDate() - d.getDay());
-          const wk = sun.toISOString().split('T')[0];
+          const wk = _ymdLocal(sun);
           if (!byWeek[wk]) byWeek[wk] = { week: wk, total: 0, done: 0, _tasks: [] };
           byWeek[wk].total++; byWeek[wk]._tasks.push(t); if (t.status === 'done') byWeek[wk].done++;
         });
@@ -5006,7 +5017,7 @@
         <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:var(--accent)">${total}</div><div class="kpi-label">Total Tasks</div></div>
         <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:var(--accent4)">${done}</div><div class="kpi-label">Completed</div></div>
         <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:var(--accent3)">${missed}</div><div class="kpi-label">Missed</div></div>
-        <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:${score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${score}%</div><div class="kpi-label">Overall Score</div></div>
+        <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color: ${score === 100 ? 'var(--accent4)' : score > 70 ? 'var(--accent5)' : 'var(--accent3)'}">${score === null ? '—' : score + '%'}</div><div class="kpi-label">Overall Score</div></div>
         <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:var(--accent5)">${late}</div><div class="kpi-label">Late Completions</div></div>
         <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:var(--accent2)">${highDone}/${highTotal}</div><div class="kpi-label">HIGH Priority</div></div>
       </div>
@@ -5015,7 +5026,7 @@
       <div class="table-wrap" style="margin-bottom:20px">
         <table>
           <thead><tr><th>Week Starting</th><th>Total</th><th>Done</th><th>Missed</th><th>Score</th><th>Progress</th></tr></thead>
-          <tbody>${weeks.map(function (w) { const s = calcScore(w._tasks).score; const pct = w.total > 0 ? Math.round((w.done / w.total) * 100) : 0; return '<tr><td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(w.week) + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + (s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red') + '">' + s + '%</span></td><td style="min-width:120px"><div class="prog-bar"><div class="prog-bar-fill" style="width:' + pct + '%"></div></div></td></tr>'; }).join('')}</tbody>
+          <tbody>${weeks.map(function (w) { const s = calcScore(w._tasks).score; const pct = w.total > 0 ? Math.round((w.done / w.total) * 100) : 0; return '<tr><td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(w.week) + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + ( s === 100 ? 'badge-green' : s > 70 ? 'badge-gold' : 'badge-red') + '">' + s + '%</span></td><td style="min-width:120px"><div class="prog-bar"><div class="prog-bar-fill" style="width:' + pct + '%"></div></div></td></tr>'; }).join('')}</tbody>
         </table>
       </div>`: ''}
       <h4 style="font-size:0.88rem;font-weight:700;color:var(--text-1);margin-bottom:10px">All Tasks (${total})</h4>
@@ -5037,7 +5048,7 @@
         const _dvals = Object.values(byDept); const _dt = _dvals.reduce((s, v) => s + v.total, 0); const _dd = _dvals.reduce((s, v) => s + v.done, 0); const _ddot = _dvals.reduce((s, v) => s + v.doneOT, 0);
         const _dpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0; const _dc = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
         $id('reportKPIs').innerHTML = _dc(_dpct(_dd, _dt) + '%', '% Done', 'var(--accent4)') + _dc(_dpct(_ddot, _dt) + '%', '% Done On Time', 'var(--accent2)') + _dc(_dpct(_dt - _dd, _dt) + '%', '% Not Done', 'var(--accent3)') + _dc(_dpct(_dt - _ddot, _dt) + '%', '% Not Done On Time', 'var(--accent5)');
-        $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:16px">Department Performance (This Week)</h3><div class="table-wrap"><table><thead><tr><th>Department</th><th>Total</th><th>Done</th><th>Score</th><th>Bar</th></tr></thead><tbody>${Object.entries(byDept).map(([d, v]) => { const s = calcScore(v._tasks).score; const pct = v.total > 0 ? Math.round((v.done / v.total) * 100) : 0; return `<tr><td class="td-name">${d}</td><td>${v.total}</td><td style="color:var(--accent4)">${v.done}</td><td><span class="badge ${s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red'}">${s}%</span></td><td style="min-width:140px"><div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div></td></tr>`; }).join('')}</tbody></table></div></div>`;
+        $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:16px">Department Performance (This Week)</h3><div class="table-wrap"><table><thead><tr><th>Department</th><th>Total</th><th>Done</th><th>Score</th><th>Bar</th></tr></thead><tbody>${Object.entries(byDept).map(([d, v]) => { const s = calcScore(v._tasks).score; const pct = v.total > 0 ? Math.round((v.done / v.total) * 100) : 0; return `<tr><td class="td-name">${d}</td><td>${v.total}</td><td style="color:var(--accent4)">${v.done}</td><td><span class="badge ${ s === 100 ? 'badge-green' : s > 70 ? 'badge-gold' : 'badge-red'}">${s}%</span></td><td style="min-width:140px"><div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div></td></tr>`; }).join('')}</tbody></table></div></div>`;
       } catch (e) { $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><p style="color:var(--text-3)">Error: ${e.message}</p></div>`; }
     }
 
@@ -5049,7 +5060,7 @@
       try {
         // Single range query — replaces 30 individual Firestore calls
         const d0 = new Date(); d0.setDate(d0.getDate() - 29);
-        const cutoff = d0.toISOString().split('T')[0];
+        const cutoff = _ymdLocal(d0);
         const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', cutoff).limit(3000).get();
         const allTasks = snap.docs.map(d => d.data());
         // Per-day buckets
@@ -5064,7 +5075,7 @@
         const labels = []; const scores = []; const pcts = []; const vols = [];
         for (let i = 29; i >= 0; i--) {
           const d = new Date(); d.setDate(d.getDate() - i);
-          const ds = d.toISOString().split('T')[0];
+          const ds = _ymdLocal(d);
           labels.push(d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
           const day = dayMap[ds] || { total: 0, done: 0, _tasks: [] };
           const has = day.total > 0;
@@ -5082,10 +5093,10 @@
         const aP7 = p7.length ? Math.round(p7.reduce((a, b) => a + b, 0) / p7.length) : 0;
         const tDiff = l7.length && p7.length ? a7 - aP7 : 0;
         const tLabel = tDiff > 2 ? 'Improving' : tDiff < -2 ? 'Declining' : 'Stable';
-        let streak = 0; for (let i = scores.length - 1; i >= 0; i--) { if (scores[i] === 0) streak++; else if (scores[i] !== null) break; }
+        let streak = 0; for (let i = scores.length - 1; i >= 0; i--) {if (scores[i] === 100) streak++; else if (scores[i] !== null) break; }
         const vv = vols.filter(v => v !== null); const avgVol = vv.length ? Math.round(vv.reduce((a, b) => a + b, 0) / vv.length) : 0;
         $id('reportKPIs').innerHTML = '<div class="kpi-grid">' +
-          _sc(avgScore + '%', '30-Day Avg Score', avgScore === 0 ? 'var(--accent4)' : avgScore > -20 ? 'var(--accent5)' : 'var(--accent3)') +
+          _sc(avgScore + '%', '30-Day Avg Score', avgScore === 100 ? 'var(--accent4)' : avgScore > 80 ? 'var(--accent5)' : 'var(--accent3)') +
           _sc(bestScore + '%', 'Best Day Score', 'var(--accent4)') +
           _sc(worstScore + '%', 'Worst Day Score', 'var(--accent3)') +
           _sc(streak > 0 ? streak + ' day' + (streak > 1 ? 's' : '') : '—', 'Perfect Streak', 'var(--accent2)') +
@@ -5102,7 +5113,7 @@
               { label: 'Score', data: scores, borderColor: '#1a4a6e', backgroundColor: 'rgba(26,74,110,0.08)', borderWidth: 2, pointBackgroundColor: '#1a4a6e', pointRadius: 3, tension: 0.4, fill: true, spanGaps: true },
               { label: '% Done', data: pcts, borderColor: '#1a8a4a', backgroundColor: 'transparent', borderWidth: 1.5, pointBackgroundColor: '#1a8a4a', pointRadius: 2, tension: 0.4, fill: false, spanGaps: true, yAxisID: 'y2' }
             ]
-          }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: '#8a93a6', font: { size: 11 } } } }, scales: { x: { grid: { color: 'rgba(15,23,42,0.05)' }, ticks: { color: '#8a93a6', font: { size: 10 }, maxRotation: 45 } }, y: { grid: { color: 'rgba(15,23,42,0.05)' }, ticks: { color: '#8a93a6', font: { size: 10 } }, min: -100, max: 0, title: { display: true, text: 'Score', color: '#8a93a6', font: { size: 10 } } }, y2: { position: 'right', grid: { display: false }, ticks: { color: '#1a8a4a', font: { size: 10 } }, min: 0, max: 100, title: { display: true, text: '% Done', color: '#1a8a4a', font: { size: 10 } } } } }
+          }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: '#8a93a6', font: { size: 11 } } } }, scales: { x: { grid: { color: 'rgba(15,23,42,0.05)' }, ticks: { color: '#8a93a6', font: { size: 10 }, maxRotation: 45 } }, y: { grid: { color: 'rgba(15,23,42,0.05)' }, ticks: { color: '#8a93a6', font: { size: 10 } }, min: 0, max: 100, title: { display: true, text: 'Score', color: '#8a93a6', font: { size: 10 } } }, y2: { position: 'right', grid: { display: false }, ticks: { color: '#1a8a4a', font: { size: 10 } }, min: 0, max: 100, title: { display: true, text: '% Done', color: '#1a8a4a', font: { size: 10 } } } } }
         });
         const vCtx = document.getElementById('trendsChartVol');
         if (vCtx) new Chart(vCtx, { type: 'bar', data: { labels, datasets: [{ label: 'Tasks', data: vols, backgroundColor: 'rgba(26,74,110,0.45)', borderColor: '#1a4a6e', borderWidth: 1, borderRadius: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#8a93a6', font: { size: 10 }, maxRotation: 45 } }, y: { grid: { color: 'rgba(15,23,42,0.05)' }, ticks: { color: '#8a93a6', font: { size: 10 }, stepSize: 1 }, min: 0 } } } });
@@ -5213,16 +5224,16 @@
         
         const lastMon = new Date(tw_ds); lastMon.setDate(lastMon.getDate() - 7);
         const lastSun = new Date(lastMon); lastSun.setDate(lastMon.getDate() + 6);
-        const lw_ds = lastMon.toISOString().split('T')[0];
-        const lw_de = lastSun.toISOString().split('T')[0];
+        const lw_ds = _ymdLocal(lastMon);
+        const lw_de = _ymdLocal(lastSun);
 
         const refMon = new Date(tw_ds);
         const refSun = new Date(refMon); refSun.setDate(refSun.getDate() + 6);
-        const tw_de = refSun.toISOString().split('T')[0];
+        const tw_de = _ymdLocal(refSun);
 
         const [lwSnap, twSnap] = await Promise.all([
-          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', lw_ds).where('plannedDate', '<=', lw_de).limit(500).get(),
-          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', tw_ds).where('plannedDate', '<=', tw_de).limit(500).get()
+          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', lw_ds).where('plannedDate', '<=', lw_de).limit(5000).get(),
+          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', tw_ds).where('plannedDate', '<=', tw_de).limit(5000).get()
         ]);
 
         const lwTasks = lwSnap.docs.map(d => d.data());
@@ -5306,16 +5317,16 @@
 
         const lastMon = new Date(tw_ds); lastMon.setDate(lastMon.getDate() - 7);
         const lastSun = new Date(lastMon); lastSun.setDate(lastSun.getDate() + 6);
-        const lw_ds = lastMon.toISOString().split('T')[0];
-        const lw_de = lastSun.toISOString().split('T')[0];
+        const lw_ds = _ymdLocal(lastMon);
+        const lw_de = _ymdLocal(lastSun);
 
         const refMon = new Date(tw_ds);
         const refSun = new Date(refMon); refSun.setDate(refSun.getDate() + 6);
-        const tw_de = refSun.toISOString().split('T')[0];
+        const tw_de = _ymdLocal(refSun);
 
         const [lwSnap, twSnap] = await Promise.all([
-          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', lw_ds).where('plannedDate', '<=', lw_de).limit(500).get(),
-          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', tw_ds).where('plannedDate', '<=', tw_de).limit(500).get()
+          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', lw_ds).where('plannedDate', '<=', lw_de).limit(5000).get(),
+          db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', tw_ds).where('plannedDate', '<=', tw_de).limit(5000).get()
         ]);
 
         const lwTasks = lwSnap.docs.map(d => d.data());
@@ -5530,7 +5541,7 @@
         const total = tasks.length;
         const done = tasks.filter(t => t.status === 'done').length;
         const pending = total - done;
-        const score = total > 0 ? Math.round(-((total - done) / total) * 100) : 0;
+        const score = total > 0 ? Math.round((done / total) * 100) : 0;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         const high = tasks.filter(t => t.priority === 'H' && t.status !== 'done');
         const late = tasks.filter(t => t.status === 'done' && isLate(t));
@@ -5573,9 +5584,9 @@
           if (top.length > 0) html += '<strong> Top Performers:</strong><br>' + top.map(function (n, i) { return (i + 1) + '. ' + n; }).join('<br>') + '<br><br>';
           if (laggards.length > 0) html += '<strong>Need Follow-Up:</strong><br>' + laggards.map(function (n) { return '• ' + n + ' — below 50% completion'; }).join('<br>') + '<br><br>';
           html += '<strong>Key Insight:</strong><br>';
-          if (score === 0 && total > 0) html += 'Perfect execution today. Maintain this standard.<br>';
-          else if (score > -20) html += 'Strong performance. A few items left — quick follow-up needed.<br>';
-          else if (score > -50) html += 'Moderate day. ' + worstDept[0] + ' department needs closer monitoring.<br>';
+          if (score === 100 && total > 0) html += 'Perfect execution today. Maintain this standard.<br>';
+          else if (score > 80) html += 'Strong performance. A few items left — quick follow-up needed.<br>';
+         else if (score > 50) html += 'Moderate day. ' + worstDept[0] + ' department needs closer monitoring.<br>';
           else html += 'Significant gaps today. Immediate manager intervention recommended.<br>';
         } else if (type === 'meeting') {
           const dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -6522,14 +6533,14 @@
     async function loadWeekComparison() {
       if (!APP.clientId) return '';
       const twStart = getWeekStart();
-      const twStartD = new Date(twStart); twStartD.setHours(0, 0, 0, 0);
+      const twStartD = new Date(twStart + 'T00:00:00'); // FIX: parse as local midnight
       const twEndD = new Date(twStartD); twEndD.setDate(twStartD.getDate() + 6);
       const lwStartD = new Date(twStartD); lwStartD.setDate(twStartD.getDate() - 7);
       const lwEndD = new Date(lwStartD); lwEndD.setDate(lwStartD.getDate() + 6);
-      const tw_ds = twStartD.toISOString().split('T')[0];
-      const tw_de = twEndD.toISOString().split('T')[0];
-      const lw_ds = lwStartD.toISOString().split('T')[0];
-      const lw_de = lwEndD.toISOString().split('T')[0];
+      const tw_ds = _ymdLocal(twStartD);
+      const tw_de = _ymdLocal(twEndD);
+      const lw_ds = _ymdLocal(lwStartD);
+      const lw_de = _ymdLocal(lwEndD); // FIX: was toISOString (UTC) → week showed Sat–Fri
       const _iw = function (dt) { const d = new Date(dt + 'T00:00:00'); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const w1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - w1) / 86400000 - 3 + (w1.getDay() + 6) % 7) / 7); };
       const twWk = _iw(tw_ds), lwWk = _iw(lw_ds);
       try {
@@ -6545,7 +6556,7 @@
           const done = tasks.filter(function (t) { return t.status === 'done'; }).length;
           const doneOT = tasks.filter(function (t) { return t.status === 'done' && !isLate(t); }).length;
           const score = calcScore(tasks).score;
-          return { tot, done, doneOT, score };
+          return { tot, done, doneOT, score: tot > 0 ? score : 0 };
         };
         const tw = calcW(twTasks), lw = calcW(lwTasks);
         const scoreDiff = tw.score - lw.score;
@@ -6664,7 +6675,7 @@
       if (!APP.clientId) return '';
       try {
         const d30 = new Date(); d30.setDate(d30.getDate() - 29); d30.setHours(0, 0, 0, 0);
-        const fromDs = d30.toISOString().split('T')[0];
+        const fromDs = _ymdLocal(d30);
         const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', fromDs).limit(5000).get();
         // heatData[day][hour] = {done, total}  day=0(Mon)..6(Sun), hour=0..23
         const heatData = Array.from({ length: 7 }, function () { return Array.from({ length: 24 }, function () { return { done: 0, total: 0 }; }); });
@@ -6782,18 +6793,18 @@
       try {
         // Fetch last 7 days in a single query
         const d7 = new Date(); d7.setDate(d7.getDate() - 6);
-        const cutoff7 = d7.toISOString().split('T')[0];
+        const cutoff7 = _ymdLocal(d7);
         const snap7 = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', cutoff7).limit(2000).get();
         const week = snap7.docs.map(d => d.data());
         // Today from already-loaded RT data
         const todayTs = APP.todayTasks || [];
         const todayTot = todayTs.length, todayDone = todayTs.filter(t => t.status === 'done').length;
-        const todayScore = todayTot > 0 ? Math.round(-((todayTot - todayDone) / todayTot) * 100) : 0;
-        const scoreColor = todayScore === 0 ? 'var(--accent4)' : todayScore > -20 ? 'var(--accent5)' : 'var(--accent3)';
+        const todayScore = todayTot > 0 ? Math.round((todayDone / todayTot) * 100) : 0;
+        const scoreColor = todayScore === 100 ? 'var(--accent4)' : todayScore > 80 ? 'var(--accent5)' : 'var(--accent3)';
         // Week totals
         const wTot = week.length, wDone = week.filter(t => t.status === 'done').length;
         const wDoneOT = week.filter(t => t.status === 'done' && !isLate(t)).length;
-        const wScore = wTot > 0 ? Math.round(-((wTot - wDone) / wTot) * 100) : 0;
+        const wScore = wTot > 0 ? Math.round((wDone / wTot) * 100) : 0;
         const wPct = wTot > 0 ? Math.round((wDone / wTot) * 100) : 0;
         // Per-employee this week
         const empMap = {};
@@ -6826,7 +6837,7 @@
         html += '</div>';
         // THIS WEEK
         html += `<div class="card"><div style="font-weight:700;font-size:0.95rem;color:var(--text-1);margin-bottom:10px">This Week (Last 7 Days)</div><div class="kpi-grid">`;
-        html += _kc(wTot, 'Total Tasks', 'var(--text-1)') + _kc(wPct + '%', 'Done', 'var(--accent4)') + _kc(wTot > 0 ? Math.round((wDoneOT / wTot) * 100) + '%' : '—', 'Done On Time', 'var(--accent2)') + _kc(wScore + '%', 'Score', wScore === 0 ? 'var(--accent4)' : wScore > -20 ? 'var(--accent5)' : 'var(--accent3)');
+        html += _kc(wTot, 'Total Tasks', 'var(--text-1)') + _kc(wPct + '%', 'Done', 'var(--accent4)') + _kc(wTot > 0 ? Math.round((wDoneOT / wTot) * 100) + '%' : '—', 'Done On Time', 'var(--accent2)') + _kc(wScore + '%', 'Score', wScore === 100 ? 'var(--accent4)' : wScore > 80 ? 'var(--accent5)' : 'var(--accent3)');
         html += '</div></div>';
         // DEPT BREAKDOWN
         if (deptArr.length > 0) {
@@ -6892,7 +6903,7 @@
     function updateTVDashboard() {
       const tasks = APP.todayTasks;
       const total = tasks.length, done = tasks.filter(t => t.status === 'done').length, pending = total - done;
-      const score = total > 0 ? Math.round(-((total - done) / total) * 100) : 0;
+      const score = total > 0 ? Math.round((done / total) * 100) : 0;
       $id('tvScore').textContent = total === 0 ? '—' : score + '%';
       $id('tvDone').textContent = done; $id('tvPending').textContent = pending; $id('tvTotal').textContent = total;
       // Dept bars
@@ -6936,13 +6947,13 @@
       const weekday = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()];
       let narrative = '<div class="ai-response"><strong> Weekly Performance Report</strong><br>';
       narrative += '<em>Week of ' + latest.dateRange + '</em><br><br>';
-      narrative += 'This week, the team completed <b>' + latest.done + '</b> out of <b>' + latest.total + '</b> tasks, achieving a score of <b style="color:' + (latest.score === 0 ? 'var(--accent4)' : latest.score > -30 ? 'var(--accent5)' : 'var(--accent3)') + '">' + latest.score + '%</b>.<br><br>';
+      narrative += 'This week, the team completed <b>' + latest.done + '</b> out of <b>' + latest.total + '</b> tasks, achieving a score of <b style="color:' + (latest.score === 100 ? 'var(--accent4)' : latest.score > 70 ? 'var(--accent5)' : 'var(--accent3)') + '">' + latest.score + '%</b>.<br><br>';
       if (trend > 0) narrative += '^ <b>Performance improved by ' + trend + '%</b> compared to last week. The team is trending upward.<br><br>';
       else if (trend < 0) narrative += 'v <b>Performance declined by ' + Math.abs(trend) + '%</b> vs last week. Review pending items and identify blockers.<br><br>';
       else narrative += '-> Performance remained consistent compared to last week.<br><br>';
       const atRisk = getAtRiskEmployees();
       if (atRisk.length > 0) narrative += '<b>' + atRisk.length + ' employee' + (atRisk.length > 1 ? 's' : '') + ' need attention</b>: ' + atRisk.slice(0, 3).map(function (e) { return e.name; }).join(', ') + '<br><br>';
-      narrative += 'Today is ' + weekday + '. ' + (latest.score === 0 && latest.total > 0 ? ' Outstanding — perfect score maintained.' : latest.score > -20 ? 'Keep pushing to close the week strong.' : latest.score > -50 ? 'There is room to improve before week ends.' : 'Immediate action needed to recover the weekly score.') + '</div>';
+      narrative += 'Today is ' + weekday + '. ' + (latest.score === 100 && latest.total > 0 ? ' Outstanding — perfect score maintained.' : latest.score > 80 ? 'Keep pushing to close the week strong.' : latest.score > 50 ? 'There is room to improve before week ends.' : 'Immediate action needed to recover the weekly score.') + '</div>';
       return narrative;
     }
 
@@ -7089,7 +7100,7 @@
         if (!rules.length) return;
         const tasks = APP.todayTasks || [];
         const total = tasks.length, done = tasks.filter(t => t.status === 'done').length;
-        const score = total > 0 ? Math.round(-((total - done) / total) * 100) : 0;
+        const score = total > 0 ? Math.round((done / total) * 100) : 0;
         const pending = total - done;
         // Dept completion
         const depts = {}; tasks.forEach(t => { if (t.dept) { if (!depts[t.dept]) depts[t.dept] = { t: 0, d: 0 }; depts[t.dept].t++; if (t.status === 'done') depts[t.dept].d++; } });
@@ -7099,8 +7110,8 @@
         let fired = [];
         rules.forEach(r => {
           let trigger = false;
-          if (r.trigger === 'score_below' && score > -100 && Math.abs(score) >= r.threshold && score < 0) trigger = Math.abs(score) >= r.threshold;
-          if (r.trigger === 'score_below') trigger = (score <= -(r.threshold));
+         // score_below: fires when today's score (100% = all done) drops below the threshold
+           if (r.trigger === 'score_below') trigger = total > 0 && score < r.threshold;
           if (r.trigger === 'pending_count') trigger = pending >= r.threshold;
           if (r.trigger === 'dept_below') { trigger = Object.values(depts).some(d => d.t > 0 && (d.d / d.t * 100) < r.threshold); }
           if (trigger) {
@@ -7159,11 +7170,11 @@
             el.innerHTML = '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Generating weekly narrative...</span></div>';
             // Get week data
             const wks = [];
-            for (let w = 0; w < 4; w++) { const s = new Date(); s.setDate(s.getDate() - (w * 7 + s.getDay())); const e = new Date(s); e.setDate(e.getDate() + 6); wks.push({ label: w === 0 ? 'This Week' : '-' + w + 'w', ds: s.toISOString().split('T')[0], de: e.toISOString().split('T')[0] }); }
+            for (let w = 0; w < 4; w++) { const s = new Date(); s.setDate(s.getDate() - (w * 7 + s.getDay())); const e = new Date(s); e.setDate(e.getDate() + 6); wks.push({ label: w === 0 ? 'This Week' : '-' + w + 'w', ds: _ymdLocal(s), de: _ymdLocal(e) }); }
             const wkData = await Promise.all(wks.map(async function (wk) {
               try {
                 const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('plannedDate', '>=', wk.ds).where('plannedDate', '<=', wk.de).limit(2000).get();
-                const ts = snap.docs.map(d => d.data()); const tot = ts.length; const dn = ts.filter(t => t.status === 'done').length; return { week: wk.label, dateRange: fmtDate(wk.ds) + ' – ' + fmtDate(wk.de), total: tot, done: dn, score: tot > 0 ? Math.round(-((tot - dn) / tot) * 100) : 0 };
+                const ts = snap.docs.map(d => d.data()); const tot = ts.length; const dn = ts.filter(t => t.status === 'done').length; return { week: wk.label, dateRange: fmtDate(wk.ds) + ' – ' + fmtDate(wk.de), total: tot, done: dn, score: tot > 0 ? Math.round((dn / tot) * 100) : 0 };
               } catch (e) { return { week: wk.label, dateRange: '—', total: 0, done: 0, score: 0 }; }
             }));
             setTimeout(function () { el.innerHTML = generateWeeklyNarrative(wkData); }, 800);

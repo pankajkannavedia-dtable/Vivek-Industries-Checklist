@@ -296,15 +296,40 @@ function api(op, payload) {
   }
 }
 // Batched calls from client
+// PERF: within one batch, each sheet is read + date-normalised only ONCE and reused by every query.
+// Any write op in the batch clears the memo so later reads see fresh data.
+var _RQ_MEMO = null;
 function apiBatch(calls) {
-  return calls.map(c => api(c.op, c.payload));
+  _RQ_MEMO = {};
+  try {
+    return calls.map(c => {
+      if (c.op !== 'query' && c.op !== 'getDoc') _RQ_MEMO = {};
+      const res = api(c.op, c.payload);
+      if (c.op !== 'query' && c.op !== 'getDoc') _RQ_MEMO = {};
+      return res;
+    });
+  } finally { _RQ_MEMO = null; }
+}
+function _memoRows(sheet) {
+  if (_RQ_MEMO && _RQ_MEMO[sheet]) return _RQ_MEMO[sheet];
+  const rows = sheet === 'Employees' ? _readDoersFromAuth() : _readAll(sheet);
+  const tz = Session.getScriptTimeZone(), fc = {};
+  rows.forEach(o => Object.keys(o).forEach(k => {
+    const v = o[k];
+    if (v instanceof Date) {
+      const key = v.getTime();
+      o[k] = fc[key] || (fc[key] = v.getFullYear() < 1901 ? Utilities.formatDate(v, tz, 'HH:mm') : Utilities.formatDate(v, tz, 'yyyy-MM-dd'));
+    }
+  }));
+  if (_RQ_MEMO) _RQ_MEMO[sheet] = rows;
+  return rows;
 }
 
 const OPS = {
 
   query: function (p) {
     const r = _resolve(p.path);
-    let rows = r.sheet === 'Employees' ? _readDoersFromAuth() : _readAll(r.sheet);
+    let rows = _memoRows(r.sheet); // PERF: shared, pre-normalised read
     if (r.clientId) rows = rows.filter(x => String(x.clientId) === String(r.clientId));
     if (r.parentId) rows = rows.filter(x => String(x.parentId) === String(r.parentId));
 
@@ -886,17 +911,21 @@ const OPS = {
     const rotationTemplateIds = {};
     _readAll('Templates').forEach(function (t) { if (_isRotationTemplate(t)) rotationTemplateIds[t.id] = true; });
     const notRotation = t => !rotationTemplateIds[t.templateId];
+    // const fromTasks = _readAll('Tasks').filter(t => String(t.clientId) === String(p.clientId) && String(t.doerId) === String(from.id) && inRange(t) && notRotation(t));
+    // const toTasks = _readAll('Tasks').filter(t => String(t.clientId) === String(p.clientId) && String(t.doerId) === String(to.id) && inRange(t) && notRotation(t));
+        // ONE-WAY: only the From doer's tasks move to the substitute (To). To's own tasks stay with To.
     const fromTasks = _readAll('Tasks').filter(t => String(t.clientId) === String(p.clientId) && String(t.doerId) === String(from.id) && inRange(t) && notRotation(t));
-    const toTasks = _readAll('Tasks').filter(t => String(t.clientId) === String(p.clientId) && String(t.doerId) === String(to.id) && inRange(t) && notRotation(t));
     fromTasks.forEach(t => {
       const merged = Object.assign({}, t, { doerId: to.id, doerName: to.name, swapId: id, originalDoerId: from.id, originalDoerName: from.name });
       sh.getRange(t._row, 1, 1, hdr.length).setValues([hdr.map(h => merged[h] !== undefined ? merged[h] : '')]);
     });
-    toTasks.forEach(t => {
-      const merged = Object.assign({}, t, { doerId: from.id, doerName: from.name, swapId: id, originalDoerId: to.id, originalDoerName: to.name });
-      sh.getRange(t._row, 1, 1, hdr.length).setValues([hdr.map(h => merged[h] !== undefined ? merged[h] : '')]);
-    });
-    return { ok: true, swapId: id, reassignedCount: fromTasks.length + toTasks.length };
+    // toTasks.forEach(t => {
+    //   const merged = Object.assign({}, t, { doerId: from.id, doerName: from.name, swapId: id, originalDoerId: to.id, originalDoerName: to.name });
+    //   sh.getRange(t._row, 1, 1, hdr.length).setValues([hdr.map(h => merged[h] !== undefined ? merged[h] : '')]);
+    // });
+    // return { ok: true, swapId: id, reassignedCount: fromTasks.length + toTasks.length };
+
+        return { ok: true, swapId: id, reassignedCount: fromTasks.length };
   },
 
   listSwaps: function (p) {
@@ -964,7 +993,10 @@ function _dstr(v) {
 }
 function _tstr(v) {
   if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm');
-  return String(v || '');
+  // FIX: normalise "0:00" / "9:15" / "09:15:00" → "00:00" / "09:15" so the duplicate check matches
+  const s = String(v || '').trim();
+  const m = /^(\d{1,2}):(\d{2})/.exec(s);
+  return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : s;
 }
 
 /*** Reads the configured company Working Days (from Settings > Company); defaults to Mon–Fri ***/
@@ -999,6 +1031,8 @@ function _resolveRotationDoer(t, dateStr) {
     ? { id: t.rotationDoer1Id, name: t.rotationDoer1Name, turnLabel: '1st', dayInTurn: (daysSince % days) + 1 }
     : { id: t.rotationDoer2Id, name: t.rotationDoer2Name, turnLabel: '2nd', dayInTurn: (daysSince % days) + 1 };
 }
+// Which month of each quarter a Quarterly template runs in: cfg.qMonth 1=Jan/Apr/Jul/Oct, 2=Feb/May/Aug/Nov, 3=Mar/Jun/Sep/Dec
+function _qOffset(cfg) { const n = parseInt(cfg && cfg.qMonth, 10); return (n >= 1 && n <= 3) ? n - 1 : 0; }
 function _isRotationTemplate(t) {
   const v = t.rotationEnabled;
   const on = (v === true) || (typeof v === 'string' && v.toUpperCase() === 'TRUE');
@@ -1016,7 +1050,9 @@ function generateDailyTasks(dateOverride) {
     return 0;
   }
   try {
-    return _generateDailyTasksLocked(dateOverride);
+    const _n = _generateDailyTasksLocked(dateOverride);
+    SpreadsheetApp.flush(); // FIX: commit new rows BEFORE releasing lock, so the next run sees them
+    return _n;
   } finally {
     _lock.releaseLock();
   }
@@ -1133,10 +1169,14 @@ function _generateDailyTasksLocked(dateOverride) {
   const activeSwaps = _readAll('Swaps').filter(s => s.status === 'active' && ds >= _dstr(s.startDate) && ds <= _dstr(s.endDate));
   // Bidirectional lookup: returns {toId, toName} whichever side this doer is on in an active swap
   const swapFor = (doerId) => {
-    const s = activeSwaps.find(x => String(x.fromDoerId) === String(doerId) || String(x.toDoerId) === String(doerId));
+        // ONE-WAY: only the From doer's tasks go to the substitute
+    const s = activeSwaps.find(x => String(x.fromDoerId) === String(doerId));
     if (!s) return null;
-    const isFrom = String(s.fromDoerId) === String(doerId);
-    return { id: s.id, toDoerId: isFrom ? s.toDoerId : s.fromDoerId, toDoerName: isFrom ? s.toDoerName : s.fromDoerName };
+    return { id: s.id, toDoerId: s.toDoerId, toDoerName: s.toDoerName };
+    // const s = activeSwaps.find(x => String(x.fromDoerId) === String(doerId) || String(x.toDoerId) === String(doerId));
+    // if (!s) return null;
+    // const isFrom = String(s.fromDoerId) === String(doerId);
+    // return { id: s.id, toDoerId: isFrom ? s.toDoerId : s.fromDoerId, toDoerName: isFrom ? s.toDoerName : s.fromDoerName };
   };
 
   // Parse a template's scheduleConfig JSON safely; returns null if absent/invalid (falls back to legacy single-slot behavior)
@@ -1162,7 +1202,7 @@ function _generateDailyTasksLocked(dateOverride) {
       return (cfg && cfg.times && cfg.times.length) ? cfg.times : [t.plannedTime || '00:00'];
     }
     if (freq === 'Q') {
-      if (mon % 3 !== 0) return []; // only Jan/Apr/Jul/Oct
+      if (mon % 3 !== _qOffset(cfg)) return []; // quarter months as set on the template
       const dates = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1];
       if (dates.indexOf(dom) === -1) return [];
       return (cfg && cfg.times && cfg.times.length) ? cfg.times : [t.plannedTime || '00:00'];
@@ -1183,7 +1223,7 @@ function _generateDailyTasksLocked(dateOverride) {
     if (freq === 'D') return cDow === 0 ? [] : dfltTimes;
     if (freq === 'W') { const days = (cfg && cfg.days && cfg.days.length) ? cfg.days : [1]; return days.indexOf(cDow) === -1 ? [] : dfltTimes; }
     if (freq === 'M') { const dates = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1]; return dates.indexOf(cDom) === -1 ? [] : dfltTimes; }
-    if (freq === 'Q') { if (cMon % 3 !== 0) return []; const dates = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1]; return dates.indexOf(cDom) === -1 ? [] : dfltTimes; }
+    if (freq === 'Q') { if (cMon % 3 !== _qOffset(cfg)) return []; const dates = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [1]; return dates.indexOf(cDom) === -1 ? [] : dfltTimes; }
     if (freq === 'Y') { const dates = (cfg && cfg.dates && cfg.dates.length) ? cfg.dates : [{ month: 1, day: 1 }]; return dates.some(function (d) { return (d.month - 1) === cMon && d.day === cDom; }) ? dfltTimes : []; }
     return [];
   }
@@ -1459,4 +1499,21 @@ function _fixOneOverdueRow() {
   });
   sh.getRange(t._row, 1, 1, SCHEMA.Tasks.length).setValues([SCHEMA.Tasks.map(h => merged[h] !== undefined ? merged[h] : '')]);
   Logger.log('Fixed row ' + taskId);
+}
+/*** DIAGNOSTIC — compare a doer's weighted score vs plain done/total for a date range ***/
+function debugDoerScore() {
+  const NAME = 'PRIYANKA', FROM = '2026-11-30', TO = '2026-12-06';
+  const W = { H: 1.0, M: 0.5, L: 0.25 }, LATE = 0.3;
+  const ts = _readAll('Tasks').filter(function (t) { const pd = _dstr(t.plannedDate); return String(t.doerName).toUpperCase() === NAME && pd >= FROM && pd <= TO; });
+  let tot = 0, done = 0, late = 0, byOther = 0, wT = 0, wM = 0; const pri = { H: 0, M: 0, L: 0 }, priPend = { H: 0, M: 0, L: 0 };
+  ts.forEach(function (t) {
+    const p = W[t.priority] !== undefined ? t.priority : 'M', w = W[p]; tot++; wT += w; pri[p]++;
+    const isLate = t.status === 'done' && ((t.completedAt && String(t.completedAt).slice(0, 10) > _dstr(t.plannedDate)) || (_tstr(t.plannedTime) !== '00:00' && t.actualTime && _tstr(t.actualTime) > _tstr(t.plannedTime)));
+    if (t.status === 'done') { done++; if (isLate) { late++; wM += w * LATE; } if (t.doneBy && String(t.doneBy).toUpperCase().indexOf(NAME) === -1) byOther++; }
+    else { wM += w; priPend[p]++; }
+  });
+  Logger.log(NAME + ' ' + FROM + '..' + TO + ' | total=' + tot + ' done=' + done + ' (late ' + late + ', marked by someone else ' + byOther + ') pending/missed=' + (tot - done));
+  Logger.log('priority of all tasks: H=' + pri.H + ' M=' + pri.M + ' L=' + pri.L + ' | priority of NOT done: H=' + priPend.H + ' M=' + priPend.M + ' L=' + priPend.L);
+  Logger.log('Plain score (done/total): ' + (tot ? Math.round(done / tot * 100) : 0) + '% done  →  -' + (tot ? Math.round((tot - done) / tot * 100) : 0) + '%');
+  Logger.log('App score (weighted, what screen shows): ' + (wT ? Math.round(-(wM / wT) * 100) : 0) + '%');
 }
