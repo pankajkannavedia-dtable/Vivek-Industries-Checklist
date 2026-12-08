@@ -2450,13 +2450,17 @@
       const on = (v === true) || (typeof v === 'string' && v.toUpperCase() === 'TRUE');
       return on && t.rotationDoer1Id && t.rotationDoer2Id;
     }
-    function _resolveRotationDoerClient(t, dateStr) {
+    // Counts WORKING days only (Sundays/non-working weekdays and Holidays never use up a turn) — mirrors backend.
+    function _resolveRotationDoerClient(t, dateStr, isWorkingFn) {
       const days = parseInt(t.rotationDays, 10) || 7;
       const anchor = new Date(String(t.createdAt || '').slice(0, 10) + 'T00:00:00');
       const target = new Date(dateStr + 'T00:00:00');
-      let daysSince = Math.floor((target - anchor) / 86400000);
-      if (daysSince < 0) daysSince = 0;
-      const turnIndex = Math.floor(daysSince / days) % 2;
+      let worked = 0;
+      if (!isNaN(anchor.getTime()) && !isNaN(target.getTime()) && target > anchor) {
+        const d = new Date(anchor.getTime()); let guard = 0;
+        while (d < target && guard++ < 3700) { if (!isWorkingFn || isWorkingFn(_fmtLocalDate(d))) worked++; d.setDate(d.getDate() + 1); }
+      }
+      const turnIndex = Math.floor(worked / days) % 2;
       return turnIndex === 0
         ? { id: t.rotationDoer1Id, name: t.rotationDoer1Name }
         : { id: t.rotationDoer2Id, name: t.rotationDoer2Name };
@@ -2517,7 +2521,7 @@
 
       function emit(t, ds, times, isShifted, originDate) {
         const isRot = _isRotationTemplateClient(t);
-        const rot = isRot ? _resolveRotationDoerClient(t, ds) : null;
+        const rot = isRot ? _resolveRotationDoerClient(t, ds, isWorkingDate) : null;
         const sw = isRot ? null : _swapForDate(swapList, t.doerId, ds);
         times.forEach(function (tm) {
           // Key on (templateId + time + originDate), NOT the landing date — a normal occurrence
@@ -4157,7 +4161,9 @@
         const tempId = 'temp_' + Date.now();
         APP.templates.push({ ...tmplData, id: tempId });
       }
-      closeModal('taskModal'); toast('Saved!', 'success'); renderTasks(); updateTaskTabCounts();
+      closeModal('taskModal'); toast('Saving…', 'info');
+      // A display error must never stop the template from being saved / today's task from being generated
+      try { renderTasks(); updateTaskTabCounts(); } catch (uiErr) { console.error('template save: screen refresh failed', uiErr); }
       // Background: write to Firestore/CF
       try {
         try { await callCF('saveTaskTemplate', { ...tmplData, templateId: APP.editingTaskId || null }); }
@@ -4169,7 +4175,7 @@
         let propagated = 0;
         if (APP.editingTaskId) propagated = await propagateTemplateEditToInstances(APP.editingTaskId, tmplData);
         writeAudit((APP.editingTaskId ? 'Edited' : 'Added') + ' task template: ' + name + (propagated ? ' (updated ' + propagated + ' scheduled instance(s))' : ''), 'settings');
-        if (propagated) toast('Template saved — updated ' + propagated + ' scheduled instance(s)', 'success');
+        if (propagated) toast('Template saved — updated ' + propagated + ' scheduled instance(s)', 'success'); else toast('Saved ✓', 'success');
       } catch (e) {
         toast(e && e.message ? e.message : 'Background save failed — please refresh', 'error');
         console.error(e);

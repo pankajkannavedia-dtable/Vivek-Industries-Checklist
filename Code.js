@@ -317,7 +317,7 @@ function api(op, payload) {
 // Any write op in the batch clears the memo so later reads see fresh data.
 var _RQ_MEMO = null;
 function apiBatch(calls) {
-  _RQ_MEMO = {};
+  _RQ_MEMO = {}; _ROT_CAL = null;
   try {
     return calls.map(c => {
       if (c.op !== 'query' && c.op !== 'getDoc') _RQ_MEMO = {};
@@ -1033,19 +1033,40 @@ function _readWorkDays() {
   return [1, 2, 3, 4, 5, 6]; // Mon–Sat (Sunday off)
 }
 
-/*** Resolves which of the 2 rotation doers is "on duty" for a given date, based on a fixed
-     N-day cycle anchored to the template's createdAt. Calendar-day based — Sundays/holidays
-     still count against the current person's turn, per spec. ***/
+/*** Resolves which of the 2 rotation doers is "on duty" for a given date. The rotation counts WORKING
+     DAYS ONLY, starting from the template's createdAt: Sundays/non-working weekdays and Holidays are
+     skipped completely and never use up anyone's turn. So with a 1-day rotation, if Saturday is
+     Renu's turn, the next working day (Monday) is Priyanka's — Sunday does not consume a turn. ***/
+var _ROT_CAL = null; // per-execution cache of working days + holidays (reset at the start of each batch / generation)
+function _rotCalendar() {
+  if (_ROT_CAL) return _ROT_CAL;
+  const hol = {};
+  _readAll('Holidays').forEach(function (h) { hol[_dstr(h.date)] = true; });
+  _ROT_CAL = { workDays: _readWorkDays(), hol: hol };
+  return _ROT_CAL;
+}
+function _ymdLocalStr(d) {
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
 function _resolveRotationDoer(t, dateStr) {
   const days = parseInt(t.rotationDays, 10) || 7;
   const anchor = new Date(String(t.createdAt || '').slice(0, 10) + 'T00:00:00');
   const target = new Date(dateStr + 'T00:00:00');
-  let daysSince = Math.floor((target - anchor) / 86400000);
-  if (daysSince < 0) daysSince = 0; // safety — target before anchor shouldn't happen
-  const turnIndex = Math.floor(daysSince / days) % 2;
+  // Number of WORKING days from the anchor up to (not including) the target date
+  let worked = 0;
+  if (!isNaN(anchor.getTime()) && !isNaN(target.getTime()) && target > anchor) {
+    const cal = _rotCalendar();
+    const d = new Date(anchor.getTime());
+    let guard = 0;
+    while (d < target && guard++ < 3700) { // ~10 years safety cap
+      if (cal.workDays.indexOf(d.getDay()) > -1 && !cal.hol[_ymdLocalStr(d)]) worked++;
+      d.setDate(d.getDate() + 1);
+    }
+  }
+  const turnIndex = Math.floor(worked / days) % 2;
   return turnIndex === 0
-    ? { id: t.rotationDoer1Id, name: t.rotationDoer1Name, turnLabel: '1st', dayInTurn: (daysSince % days) + 1 }
-    : { id: t.rotationDoer2Id, name: t.rotationDoer2Name, turnLabel: '2nd', dayInTurn: (daysSince % days) + 1 };
+    ? { id: t.rotationDoer1Id, name: t.rotationDoer1Name, turnLabel: '1st', dayInTurn: (worked % days) + 1 }
+    : { id: t.rotationDoer2Id, name: t.rotationDoer2Name, turnLabel: '2nd', dayInTurn: (worked % days) + 1 };
 }
 // Which month of each quarter a Quarterly template runs in: cfg.qMonth 1=Jan/Apr/Jul/Oct, 2=Feb/May/Aug/Nov, 3=Mar/Jun/Sep/Dec
 function _qOffset(cfg) { const n = parseInt(cfg && cfg.qMonth, 10); return (n >= 1 && n <= 3) ? n - 1 : 0; }
@@ -1075,6 +1096,7 @@ function generateDailyTasks(dateOverride) {
 }
 
 function _generateDailyTasksLocked(dateOverride) {
+  _ROT_CAL = null; // re-read holidays/working days fresh for this run
   // Time-driven triggers auto-pass an event object as the first arg — only trust dateOverride
   // when it's a real date (string/Date), never blindly new Date(dateOverride).
   let todayD;
