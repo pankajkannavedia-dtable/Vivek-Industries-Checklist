@@ -65,9 +65,6 @@
         </div>
         <div class="login-error" id="loginError"></div>
         <button class="btn-primary" style="margin-top:20px" id="loginBtn" onclick="doLogin()">Sign In →</button>
-        <div style="text-align:center;margin-top:18px;font-size:0.8rem;color:var(--text-3)">
-          Want a demo? <a href="signup.html" style="color:var(--accent);font-weight:600;">Request Enquiry →</a>
-        </div>
       </div>
       <div class="login-card" id="otpCard" style="display:none">
         <h2>Two-Factor Auth</h2>
@@ -2033,6 +2030,41 @@
     function otpNext(el, idx) { el.value = el.value.replace(/\D/, ''); if (el.value && idx < 5) document.querySelectorAll('.otp-digit')[idx + 1].focus(); if (idx === 5 && el.value) doVerifyOTP(); }
     function showErr(id, msg) { const el = $id(id); el.textContent = msg; el.classList.add('show'); }
 
+    // ── SESSION STORAGE + "REMEMBER ME" ───────────────────────────────────────────────
+    //  Remember me ticked   -> session kept in localStorage for 30 days (survives closing the browser),
+    //                          and the username is pre-filled on the sign-in screen next time.
+    //  Remember me unticked -> session kept in sessionStorage only: gone when the tab/browser is closed
+    //                          (12h max), and no username is remembered.
+    //  Passwords are NEVER stored. Server-side sessions are disabled on purpose (see Code.js saveSession).
+    const SESS_KEY = 'clap_sess', REMEMBER_USER_KEY = 'clap_remember_user';
+    const REMEMBER_MS = 30 * 24 * 60 * 60 * 1000, SHORT_MS = 12 * 60 * 60 * 1000;
+    function _sessRead() {
+      const stores = [function () { return sessionStorage; }, function () { return localStorage; }];
+      for (let i = 0; i < stores.length; i++) {
+        try {
+          const st = stores[i]();
+          const raw = st.getItem(SESS_KEY); if (!raw) continue;
+          const sess = JSON.parse(raw);
+          const exp = sess.expiresAt || ((sess.savedAt || 0) + SHORT_MS); // older sessions without expiresAt keep the old 12h rule
+          if (sess.v === 2 && Date.now() < exp && sess.role && (sess.clientId || sess.role === 'superadmin')) return sess;
+          st.removeItem(SESS_KEY); // expired / invalid
+        } catch (e) { }
+      }
+      return null;
+    }
+    function _sessWrite(obj, remember) {
+      const sess = Object.assign({}, obj, { v: 2, remember: !!remember, savedAt: Date.now(), expiresAt: Date.now() + (remember ? REMEMBER_MS : SHORT_MS) });
+      try { localStorage.removeItem(SESS_KEY); } catch (e) { }
+      try { sessionStorage.removeItem(SESS_KEY); } catch (e) { }
+      try { (remember ? localStorage : sessionStorage).setItem(SESS_KEY, JSON.stringify(sess)); } catch (e) { }
+    }
+    function _sessClear() { try { localStorage.removeItem(SESS_KEY); } catch (e) { } try { sessionStorage.removeItem(SESS_KEY); } catch (e) { } }
+    function _sessTouch() { const sess = _sessRead(); if (sess) _sessWrite(sess, sess.remember); } // sliding expiry while the user is active
+    function _rememberUser(username, on) {
+      try { if (on && username) localStorage.setItem(REMEMBER_USER_KEY, username); else localStorage.removeItem(REMEMBER_USER_KEY); } catch (e) { }
+    }
+    function _currentSessionObj() { return { role: APP.role, clientId: APP.clientId, userId: APP.userId, user: APP.user, sessionToken: APP.sessionToken || null }; }
+
     async function doLogin() {
       const u = $id('loginUser').value.trim();
       const p = $id('loginPass').value;
@@ -2042,11 +2074,12 @@
         const r = await callCF('authenticate', { username: u, password: p });
         if (!r.ok) { showErr('loginError', r.error || 'Invalid credentials'); return; }
         APP.role = r.role; APP.clientId = r.clientId; APP.userId = r.userId; APP.user = r.user; APP.sessionToken = r.sessionToken || null;
+        const remember = !!($id('rememberMe') && $id('rememberMe').checked);
+        _rememberUser(u, remember);
         if (r.require2FA) { $id('otpHint').textContent = `Code sent to ${u}`; showOTP(); }
         else {
-          // Persist session — server-side (survives the rotating sandbox origin)
-          // plus localStorage as a fast path for same-session reloads.
-          try { localStorage.setItem('clap_sess', JSON.stringify({ v: 2, role: r.role, clientId: r.clientId, userId: r.userId, user: r.user, sessionToken: r.sessionToken || null, savedAt: Date.now() })); } catch (e) { }
+          // Persist the session in the browser — long-lived if "Remember me" is ticked, tab-only otherwise
+          _sessWrite(_currentSessionObj(), remember);
           callCF('saveSession', { role: r.role, clientId: r.clientId, userId: r.userId, user: r.user, sessionToken: r.sessionToken || null }).catch(function () { });
           bootApp();
         }
@@ -2058,7 +2091,7 @@
       const digits = [...document.querySelectorAll('.otp-digit')].map(el => el.value).join('');
       if (digits.length < 6) { showErr('otpError', 'Enter all 6 digits'); return; }
       $id('otpBtn').disabled = true;
-      try { const r = await callCF('verify2FAOTP', { email: $id('loginUser').value.trim(), otp: digits }); if (!r.ok) { showErr('otpError', r.error || 'Invalid OTP'); return; } bootApp(); }
+      try { const r = await callCF('verify2FAOTP', { email: $id('loginUser').value.trim(), otp: digits }); if (!r.ok) { showErr('otpError', r.error || 'Invalid OTP'); return; } _sessWrite(_currentSessionObj(), !!($id('rememberMe') && $id('rememberMe').checked)); bootApp(); }
       catch (e) { showErr('otpError', 'Verification failed'); }
       finally { $id('otpBtn').disabled = false; }
     }
@@ -3186,7 +3219,7 @@
         [renderKPIs, renderActivityFeed, renderTodayTasksTable].forEach(function (fn) { try { fn(); } catch (e) { console.error('post-save refresh:', fn.name, e); } });
         toast('Saved ✓', 'success');
         writeAudit('Marked task done: ' + (task && task.name || taskId) + (proofPhotoUrl ? ' (with photo proof)' : ''), 'task_done');
-        try { const s = JSON.parse(localStorage.getItem('clap_sess') || '{}'); s.savedAt = Date.now(); localStorage.setItem('clap_sess', JSON.stringify(s)); } catch (e) { }
+        _sessTouch();
         if ($id('tasks-pending') && $id('tasks-pending').style.display !== 'none') renderAllPendingTable();
       } catch (err) {
         // Not saved: modal stays open so nothing is lost, and the user can retry
@@ -6264,6 +6297,16 @@
     function confirmLogout() { clapConfirm({ title: 'Sign out?', msg: 'You will be returned to the login screen.', yesLabel: 'Sign Out', yesClass: 'btn-accent', type: 'warning' }).then(ok => { if (ok) doLogout(); }); }
     function prefillLoginEmail() {
       try {
+        // "Remember me": pre-fill the username remembered last time and jump to the password box
+        const ru = localStorage.getItem(REMEMBER_USER_KEY);
+        if (ru && !sessionStorage.getItem('clap_signup_email')) {
+          $id('loginUser').value = ru;
+          if ($id('rememberMe')) $id('rememberMe').checked = true;
+          $id('loginPass').focus();
+          return;
+        }
+      } catch (e) { }
+      try {
         const signupEmail = sessionStorage.getItem('clap_signup_email');
         if (signupEmail) {
           $id('loginUser').value = signupEmail; sessionStorage.removeItem('clap_signup_email'); $id('loginPass').focus();
@@ -6279,11 +6322,12 @@
 
     function doLogout() {
       APP.listeners.forEach(u => u && u()); APP.listeners = [];
-      try { localStorage.removeItem('clap_sess'); } catch (e) { }
+      _sessClear();
       callCF('clearSession', {}).catch(function () { });
       Object.assign(APP, { role: null, clientId: null, userId: null, user: null, sessionToken: null, employees: [], templates: [], todayTasks: [], clients: [], holidays: [] });
       $id('appShell').style.display = 'none'; $id('loginScreen').style.display = 'flex';
       $id('loginUser').value = ''; $id('loginPass').value = ''; showLoginCard();
+      try { const ru = localStorage.getItem(REMEMBER_USER_KEY); if (ru) { $id('loginUser').value = ru; if ($id('rememberMe')) $id('rememberMe').checked = true; } } catch (e) { }
     }
 
     // Key events
@@ -6293,7 +6337,7 @@
     });
     let lastActivity = Date.now();
     document.addEventListener('mousemove', () => lastActivity = Date.now());
-    setInterval(() => { if (APP.role && Date.now() - lastActivity > 8 * 60 * 60 * 1000) doLogout(); }, 60000);
+    setInterval(() => { if (APP.role && Date.now() - lastActivity > 8 * 60 * 60 * 1000) { const sess = _sessRead(); if (sess && sess.remember) return; /* "Remember me" sessions stay signed in */ doLogout(); } }, 60000);
 
     // Pulse animation
     const style = document.createElement('style');
@@ -6305,29 +6349,26 @@
       if (window.SSO_BOOTSTRAP && window.SSO_BOOTSTRAP.ok) {
         const s = window.SSO_BOOTSTRAP;
         APP.role = s.role; APP.clientId = s.clientId; APP.userId = s.userId; APP.user = s.user; APP.sessionToken = s.sessionToken || null;
-        try { localStorage.setItem('clap_sess', JSON.stringify(Object.assign({}, s, { v: 2, savedAt: Date.now() }))); } catch (e) { }
+        _sessWrite({ role: s.role, clientId: s.clientId, userId: s.userId, user: s.user, sessionToken: s.sessionToken || null }, false);
         callCF('saveSession', { role: s.role, clientId: s.clientId, userId: s.userId, user: s.user, sessionToken: s.sessionToken || null }).catch(function () { });
         bootApp();
         return;
       }
       // 0b) Came from Hub with a shared email — never reuse a stored session, force own login
       if (window.SSO_BOOTSTRAP && window.SSO_BOOTSTRAP.needLogin) {
-        try { localStorage.removeItem('clap_sess'); } catch (e) { }
+        _sessClear();
         $id('loginUser').value = window.SSO_BOOTSTRAP.email || '';
         showErr('loginError', window.SSO_BOOTSTRAP.error || 'Please sign in.');
         $id('loginPass').focus();
         return;
       }
-      // 1) Fast path — localStorage (works on same-session reloads)
+      // 1) Fast path — saved browser session ("Remember me" = localStorage 30d, otherwise this tab only)
       try {
-        const saved = localStorage.getItem('clap_sess');
-        if (saved) {
-          const sess = JSON.parse(saved);
-          const age = (Date.now() - sess.savedAt) || 0;
-          if (sess.v === 2 && age < 12 * 60 * 60 * 1000 && sess.role && (sess.clientId || sess.role === 'superadmin')) {
-            APP.role = sess.role; APP.clientId = sess.clientId; APP.userId = sess.userId; APP.user = sess.user; APP.sessionToken = sess.sessionToken || null;
-            bootApp(); return;
-          } else { localStorage.removeItem('clap_sess'); }
+        const sess = _sessRead();
+        if (sess) {
+          APP.role = sess.role; APP.clientId = sess.clientId; APP.userId = sess.userId; APP.user = sess.user; APP.sessionToken = sess.sessionToken || null;
+          _sessTouch(); // slide the expiry forward
+          bootApp(); return;
         }
       } catch (e) { }
 
@@ -6340,7 +6381,7 @@
         $id('loginBtn').textContent = 'Sign In →';
         if (sess && sess.role) {
           APP.role = sess.role; APP.clientId = sess.clientId; APP.userId = sess.userId; APP.user = sess.user; APP.sessionToken = sess.sessionToken || null;
-          try { localStorage.setItem('clap_sess', JSON.stringify(Object.assign({}, sess, { savedAt: Date.now() }))); } catch (e) { }
+          _sessWrite({ role: sess.role, clientId: sess.clientId, userId: sess.userId, user: sess.user, sessionToken: sess.sessionToken || null }, false);
           bootApp(); return;
         }
         prefillLoginEmail();
