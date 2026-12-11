@@ -179,8 +179,12 @@ function doGet(e) {
     if (token) {
       const r = OPS.consumeSSOToken({ token: token });
       if (r) t.ssoBootstrap = JSON.stringify(r);
+      if (!r || !r.ok) console.error('SSO failed: ' + (r && r.error));
     }
-  } catch (err) { /* fall through to normal login screen */ }
+  } catch (err) {
+    console.error('SSO exception: ' + err);
+    t.ssoBootstrap = JSON.stringify({ ok: false, error: 'SSO error: ' + err.message });
+  }
   return t.evaluate()
     .setTitle('Checklist')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -608,11 +612,13 @@ const OPS = {
     const tCol = hdr.indexOf('TOKEN'), eCol = hdr.indexOf('EMAIL'), sCol = hdr.indexOf('SYSTEM_ID'),
       expCol = hdr.indexOf('EXPIRES_AT'), usedCol = hdr.indexOf('USED');
     for (let i = 1; i < vals.length; i++) {
-      if (String(vals[i][tCol]) !== token) continue;
-      if (vals[i][usedCol] === true) return { ok: false, error: 'Token already used' };
-      const exp = vals[i][expCol];
-      if (exp instanceof Date && new Date() > exp) return { ok: false, error: 'Token expired' };
-      if (String(vals[i][sCol]) !== CLAP_SYSTEM_ID) return { ok: false, error: 'Wrong system' };
+      if (String(vals[i][tCol]).trim() !== token.trim()) continue;
+      const usedV = vals[i][usedCol];
+      if (usedV === true || String(usedV).toUpperCase() === 'TRUE') return { ok: false, error: 'Token already used' };
+      let exp = vals[i][expCol];
+      if (!(exp instanceof Date) && exp) exp = new Date(exp);
+      if (exp instanceof Date && !isNaN(exp) && new Date() > exp) return { ok: false, error: 'Token expired' };
+      if (String(vals[i][sCol]).trim().toUpperCase() !== CLAP_SYSTEM_ID) return { ok: false, error: 'Wrong system (' + vals[i][sCol] + ')' };
       sh.getRange(i + 1, usedCol + 1).setValue(true); // single-use — burn it immediately
       return OPS._authenticateByEmail(String(vals[i][eCol]));
     }

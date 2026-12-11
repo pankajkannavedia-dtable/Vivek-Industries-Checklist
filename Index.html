@@ -6362,6 +6362,8 @@
         $id('loginPass').focus();
         return;
       }
+      // 0c) SSO attempted but failed — remember why so the login page can show it
+      const ssoErr = (window.SSO_BOOTSTRAP && window.SSO_BOOTSTRAP.ok === false && window.SSO_BOOTSTRAP.error) || '';
       // 1) Fast path — saved browser session ("Remember me" = localStorage 30d, otherwise this tab only)
       try {
         const sess = _sessRead();
@@ -6385,6 +6387,7 @@
           bootApp(); return;
         }
         prefillLoginEmail();
+        if (ssoErr) showErr('loginError', ssoErr);
       }).catch(function () {
         $id('loginBtn').disabled = false;
         $id('loginBtn').textContent = 'Sign In →';
