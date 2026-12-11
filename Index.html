@@ -27,11 +27,29 @@
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <?!= include('Style.css'); ?>
-  <script>window.SSO_BOOTSTRAP = <?!= ssoBootstrap ?>;</script>
+  <script>window.SSO_BOOTSTRAP = <?!= ssoBootstrap ?>;
+    /* Hide the login form behind a splash until we know whether the user is already signed in */
+    document.documentElement.classList.add('booting');
+    /* Opened from the centralised Hub (SSO) -> the Hub owns sign-out, so hide ours */
+    try {
+      if (window.SSO_BOOTSTRAP && window.SSO_BOOTSTRAP.ok) sessionStorage.setItem('clap_via_hub', '1');
+      if (sessionStorage.getItem('clap_via_hub')) document.documentElement.classList.add('via-hub');
+    } catch (e) { }
+    function endBoot() { document.documentElement.classList.remove('booting'); }
+    setTimeout(endBoot, 10000); /* safety net: never leave the user stuck on the splash */
+  </script>
+  <style>
+    #bootSplash { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; flex-direction: column; gap: 16px; background: #0b0f19; color: #cbd5e1; font: 500 14px system-ui, sans-serif; }
+    html.booting #bootSplash { display: flex; }
+    html.via-hub .sb-signout { display: none !important; }
+    #bootSplash .bs-spin { width: 38px; height: 38px; border: 3px solid rgba(255,255,255,.15); border-top-color: #6c8cff; border-radius: 50%; animation: bsSpin .8s linear infinite; }
+    @keyframes bsSpin { to { transform: rotate(360deg); } }
+  </style>
 
 </head>
 
 <body>
+  <div id="bootSplash"><div class="bs-spin"></div><div>Loading your checklist…</div></div>
 
   <!-- LOGIN SCREEN -->
   <div id="loginScreen">
@@ -2109,6 +2127,7 @@
     function bootApp_core() {
       $id('loginScreen').style.display = 'none';
       $id('appShell').style.display = 'block';
+      endBoot();
       setupSidebar(); setupGreeting();
       if (APP.role === 'superadmin') loadSADashboard();
       else loadClientDashboard();
@@ -6296,6 +6315,7 @@
 
     function confirmLogout() { clapConfirm({ title: 'Sign out?', msg: 'You will be returned to the login screen.', yesLabel: 'Sign Out', yesClass: 'btn-accent', type: 'warning' }).then(ok => { if (ok) doLogout(); }); }
     function prefillLoginEmail() {
+      endBoot();
       try {
         // "Remember me": pre-fill the username remembered last time and jump to the password box
         const ru = localStorage.getItem(REMEMBER_USER_KEY);
@@ -6321,6 +6341,9 @@
     }
 
     function doLogout() {
+      try { sessionStorage.removeItem('clap_via_hub'); } catch (e) { }
+      document.documentElement.classList.remove('via-hub');
+      endBoot();
       APP.listeners.forEach(u => u && u()); APP.listeners = [];
       _sessClear();
       callCF('clearSession', {}).catch(function () { });
@@ -6357,6 +6380,7 @@
       // 0b) Came from Hub with a shared email — never reuse a stored session, force own login
       if (window.SSO_BOOTSTRAP && window.SSO_BOOTSTRAP.needLogin) {
         _sessClear();
+        endBoot();
         $id('loginUser').value = window.SSO_BOOTSTRAP.email || '';
         showErr('loginError', window.SSO_BOOTSTRAP.error || 'Please sign in.');
         $id('loginPass').focus();
