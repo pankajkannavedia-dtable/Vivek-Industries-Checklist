@@ -5,6 +5,8 @@ const DRIVE_FOLDER_ID = '1qdpXf5OjGukGPyv8J1Hd_eoOcW3oRBo-'; // for logo/photo/a
 
 /*** CENTRALISED AUTH SHEET — shared doer list + roles across all systems ***/
 const AUTH_SS_ID = '1i6HBTqGBdfNYPJUTQdYXxwOYnpq-9rNzzTR-bSHo2Kk';
+const WA_BOT_SS_ID = '1oqohY_LDkgTSJEl8va9VyPf5X7oo39A88rUjdWEUZJ8';
+
 const CLAP_SYSTEM_ID = 'CLAP';
 const PRIORITY_WEIGHT = { H: 1.0, M: 0.5, L: 0.25 }; // impact on score if missed — High hurts most, Low least
 const CLAP_CLIENT_ID = 'VIVEK'; // single-tenant now — was dynamic per-client before
@@ -282,7 +284,6 @@ function _resolve(path) {
   throw new Error('Bad path: ' + path);
 }
 
-const WA_BOT_SS_ID = '1oqohY_LDkgTSJEl8va9VyPf5X7oo39A88rUjdWEUZJ8';
 // Server-side role check: the caller's sessionToken must exist in the Sessions sheet with role 'admin'
 function _requireAdminToken(token) {
   token = String(token || '').trim();

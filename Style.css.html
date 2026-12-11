@@ -3159,11 +3159,43 @@
   }
 
   /* Info ? button */
-  .dash-info-btn{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.92);border:1px solid rgba(26,74,110,0.22);color:var(--accent);font-size:0.8rem;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:12;box-shadow:0 2px 6px rgba(26,74,110,0.14);transition:background 0.12s ease,color 0.12s ease,transform 0.12s ease;}
-  .dash-info-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.08);}
-  .dash-info-btn:active{transform:scale(0.94);}
+  .dash-info-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(26, 74, 110, 0.22);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 12;
+    box-shadow: 0 2px 6px rgba(26, 74, 110, 0.14);
+    transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+  }
+
+  .dash-info-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    transform: scale(1.08);
+  }
+
+  .dash-info-btn:active {
+    transform: scale(0.94);
+  }
+
   /* Keep hero card content clear of the ? button */
-  .wow-hero-card .wow-hero-inner>div:last-child{padding-top:22px;}
+  .wow-hero-card .wow-hero-inner>div:last-child {
+    padding-top: 22px;
+  }
 
   /* ── GRID ── */
   .dash-greeting-row {
@@ -3209,9 +3241,19 @@
     padding: 10px 16px 12px 16px;
   }
 
-  .wow-hero-inner{display:flex;align-items:flex-start;gap:20px;}
-  .wow-hero-inner>div:first-child{min-width:0;}
-  .wow-hero-inner>div:last-child{flex-shrink:0;}
+  .wow-hero-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .wow-hero-inner>div:first-child {
+    min-width: 0;
+  }
+
+  .wow-hero-inner>div:last-child {
+    flex-shrink: 0;
+  }
 
   .wow-divider {
     width: 1px;
@@ -4096,7 +4138,9 @@
   }
 
   @keyframes btnSpin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   /* Dashboard's Today's Tasks card re-renders very frequently (mark-done, undo, live listener
@@ -4113,13 +4157,42 @@
 
   /* Compact desktop view: renders the whole app at 75% size while the browser stays at 100% zoom.
      Change --ui-zoom to 0.8 for slightly larger, or 0.7 for smaller. Phones/tablets are not affected. */
-  :root { --ui-zoom: 1; }
-  @media (min-width: 901px) {
-    :root { --ui-zoom: 0.75; }
-    html { zoom: var(--ui-zoom); }
+  :root {
+    --ui-zoom: 1;
   }
+
+  @media (min-width: 901px) {
+    :root {
+      --ui-zoom: 0.95;
+    }
+
+    html {
+      zoom: var(--ui-zoom);
+    }
+  }
+
   /* "Saving to backend" loader shown on a task's Done/Undo button until the server confirms the write */
-  @keyframes clap-spin { to { transform: rotate(360deg); } }
-  .clap-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: clap-spin 0.7s linear infinite; vertical-align: -2px; margin-right: 6px; }
-  .btn-saving { opacity: 0.75; cursor: wait; pointer-events: none; }
+  @keyframes clap-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .clap-spin {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: clap-spin 0.7s linear infinite;
+    vertical-align: -2px;
+    margin-right: 6px;
+  }
+
+  .btn-saving {
+    opacity: 0.75;
+    cursor: wait;
+    pointer-events: none;
+  }
 </style>
