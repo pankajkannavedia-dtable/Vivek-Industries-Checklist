@@ -2599,6 +2599,7 @@
         if (!holidaySet[ds]) {
           templates.forEach(function (t) {
             let cfg = {}; try { cfg = t.scheduleConfig ? JSON.parse(t.scheduleConfig) : {}; } catch (e) { }
+            if (t.freq !== 'D' && workDays.indexOf(dow) === -1) return; // shifted to previous working day instead
             const times = _dueTimesClient(t, cfg, dow, dom, mon);
             if (times.length) emit(t, ds, times, false, ds);
           });

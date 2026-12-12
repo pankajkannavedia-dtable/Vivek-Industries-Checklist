@@ -1276,6 +1276,9 @@ function _generateDailyTasksLocked(dateOverride) {
   const due = [];
   tmpls.forEach(t => {
     const cfg = _parseSchedule(t);
+    // Non-Daily task due on a non-working weekday (e.g. Sunday): never generate it on that day —
+    // it is shifted to the previous working day instead (or dropped if the template opts out).
+    if (t.freq !== 'D' && workDays.indexOf(dow) === -1) return;
     const times = _dueTimesForDay(t, cfg);
     if (!times.length) return;
     const isRot = _isRotationTemplate(t);
