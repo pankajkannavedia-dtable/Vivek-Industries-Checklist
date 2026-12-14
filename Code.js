@@ -7,7 +7,9 @@ const DRIVE_FOLDER_ID = '1qdpXf5OjGukGPyv8J1Hd_eoOcW3oRBo-'; // for logo/photo/a
 const AUTH_SS_ID = '1i6HBTqGBdfNYPJUTQdYXxwOYnpq-9rNzzTR-bSHo2Kk';
 const WA_BOT_SS_ID = '1oqohY_LDkgTSJEl8va9VyPf5X7oo39A88rUjdWEUZJ8';
 
-const CLAP_SYSTEM_ID = 'CLAP';
+const CLAP_SYSTEM_ID = 'Checklist'; // SYSTEM_ID used in AUTH_USER_ACCESS / AUTH_ROLES / AUTH_SYSTEMS (was 'CLAP')
+// Tolerant match (trim + case-insensitive) so 'Checklist', 'CHECKLIST ' etc. in the central auth sheet all resolve
+function _sysMatch(v) { return String(v == null ? '' : v).trim().toUpperCase() === CLAP_SYSTEM_ID.toUpperCase(); }
 const PRIORITY_WEIGHT = { H: 1.0, M: 0.5, L: 0.25 }; // impact on score if missed — High hurts most, Low least
 const CLAP_CLIENT_ID = 'VIVEK'; // single-tenant now — was dynamic per-client before
 
@@ -27,11 +29,11 @@ function _authReadAll(name) {
   return out;
 }
 
-/*** Build the doer list for CLAP from AUTH_USERS + AUTH_USER_ACCESS + AUTH_ROLES ***/
+/*** Build the doer list for Checklist from AUTH_USERS + AUTH_USER_ACCESS + AUTH_ROLES ***/
 function _readDoersFromAuth() {
   const users = _authReadAll('AUTH_USERS');
   const access = _authReadAll('AUTH_USER_ACCESS').filter(a =>
-    a.SYSTEM_ID === CLAP_SYSTEM_ID && String(a.STATUS).toUpperCase() === 'ACTIVE');
+    _sysMatch(a.SYSTEM_ID) && String(a.STATUS).toUpperCase() === 'ACTIVE');
   const roles = _authReadAll('AUTH_ROLES');
   const roleById = {}; roles.forEach(r => { if (r.ROLE_ID) roleById[r.ROLE_ID] = r; });
 
@@ -620,22 +622,22 @@ const OPS = {
       let exp = vals[i][expCol];
       if (!(exp instanceof Date) && exp) exp = new Date(exp);
       if (exp instanceof Date && !isNaN(exp) && new Date() > exp) return { ok: false, error: 'Token expired' };
-      if (String(vals[i][sCol]).trim().toUpperCase() !== CLAP_SYSTEM_ID) return { ok: false, error: 'Wrong system (' + vals[i][sCol] + ')' };
+      if (!_sysMatch(vals[i][sCol])) return { ok: false, error: 'Wrong system (' + vals[i][sCol] + ')' };
       sh.getRange(i + 1, usedCol + 1).setValue(true); // single-use — burn it immediately
       return OPS._authenticateByEmail(String(vals[i][eCol]));
     }
     return { ok: false, error: 'Invalid token' };
   },
 
-  // From a list of AUTH_USERS rows, keep only ACTIVE users with ACTIVE CLAP access
+  // From a list of AUTH_USERS rows, keep only ACTIVE users with ACTIVE Checklist access
   _clapCandidates: function (users) {
     if (!users.length) return { error: { ok: false, error: 'Invalid credentials' } };
     const active = users.filter(x => String(x.STATUS || '').toUpperCase() === 'ACTIVE');
     if (!active.length) return { error: { ok: false, error: 'Account inactive. Contact admin.' } };
     const acc = _authReadAll('AUTH_USER_ACCESS').filter(a =>
-      a.SYSTEM_ID === CLAP_SYSTEM_ID && String(a.STATUS).toUpperCase() === 'ACTIVE');
+      _sysMatch(a.SYSTEM_ID) && String(a.STATUS).toUpperCase() === 'ACTIVE');
     const list = active.filter(x => acc.some(a => String(a.USER_ID) === String(x.USER_ID)));
-    if (!list.length) return { error: { ok: false, error: 'You do not have access to CLAP. Contact admin.' } };
+    if (!list.length) return { error: { ok: false, error: 'You do not have access to Checklist. Contact admin.' } };
     return { list: list };
   },
 
@@ -648,9 +650,9 @@ const OPS = {
     const user = cands.list[0];
     const access = _authReadAll('AUTH_USER_ACCESS').find(a =>
       String(a.USER_ID) === String(user.USER_ID) &&
-      a.SYSTEM_ID === CLAP_SYSTEM_ID &&
+      _sysMatch(a.SYSTEM_ID) &&
       String(a.STATUS).toUpperCase() === 'ACTIVE');
-    if (!access) return { ok: false, error: 'You do not have access to CLAP. Contact admin.' };
+    if (!access) return { ok: false, error: 'You do not have access to Checklist. Contact admin.' };
     const roles = _authReadAll('AUTH_ROLES');
     const roleRow = roles.find(r => r.ROLE_ID === access.ROLE_ID);
     let roleCode = roleRow ? String(roleRow.ROLE_CODE || '').toLowerCase() : '';
@@ -685,15 +687,15 @@ const OPS = {
 
     const access = _authReadAll('AUTH_USER_ACCESS').find(a =>
       String(a.USER_ID) === String(user.USER_ID) &&
-      a.SYSTEM_ID === CLAP_SYSTEM_ID &&
+      _sysMatch(a.SYSTEM_ID) &&
       String(a.STATUS).toUpperCase() === 'ACTIVE');
-    if (!access) return { ok: false, error: 'You do not have access to CLAP. Contact admin.' };
+    if (!access) return { ok: false, error: 'You do not have access to Checklist. Contact admin.' };
 
     const roles = _authReadAll('AUTH_ROLES');
     const roleRow = roles.find(r => r.ROLE_ID === access.ROLE_ID);
     let roleCode = roleRow ? String(roleRow.ROLE_CODE || '').toLowerCase() : '';
     if (!roleCode) {
-      // AUTH_ROLES row missing — derive from ROLE_ID suffix (e.g. CLAP_ADMIN -> admin) instead of defaulting to staff
+      // AUTH_ROLES row missing — derive from ROLE_ID suffix (e.g. Checklist_ADMIN -> admin) instead of defaulting to staff
       const m = String(access.ROLE_ID || '').match(/_(ADMIN|PC|STAFF)$/i);
       roleCode = m ? m[1].toLowerCase() : 'staff';
     }
@@ -751,9 +753,9 @@ const OPS = {
   },
 
   /*** CLOUD-FUNCTION EQUIVALENTS ***/
-  getClients: function () { throw new Error('Super Admin panel is disabled — CLAP is single-tenant (Vivek Industries).'); },
-  saveClient: function () { throw new Error('Super Admin panel is disabled — CLAP is single-tenant (Vivek Industries).'); },
-  deleteClient: function () { throw new Error('Super Admin panel is disabled — CLAP is single-tenant (Vivek Industries).'); },
+  getClients: function () { throw new Error('Super Admin panel is disabled — Checklist is single-tenant (Vivek Industries).'); },
+  saveClient: function () { throw new Error('Super Admin panel is disabled — Checklist is single-tenant (Vivek Industries).'); },
+  deleteClient: function () { throw new Error('Super Admin panel is disabled — Checklist is single-tenant (Vivek Industries).'); },
   saveEmployee: function () {
     throw new Error('Employees are managed centrally in the Auth sheet. Use grantClapAccess() there.');
   },
@@ -841,7 +843,7 @@ const OPS = {
   deleteSuperAdmin: function () { throw new Error('Super Admin is disabled — manage users in the Auth sheet.'); },
   verify2FAOTP: function () { return { ok: true }; },
   sendPasswordResetEmail: function (p) {
-    MailApp.sendEmail(p.email, 'CLAP password reset', 'Contact your administrator to reset your password.');
+    MailApp.sendEmail(p.email, 'Checklist password reset', 'Contact your administrator to reset your password.');
     return { ok: true };
   },
 

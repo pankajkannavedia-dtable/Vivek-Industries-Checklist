@@ -55,7 +55,7 @@
   <div id="loginScreen">
     <div class="login-wrap">
       <div class="login-logo">
-        <div class="brand">C.L.A.P</div>
+        <img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" alt="Vivek Industries" style="display:block;margin:0 auto 10px;width:100%;max-width:220px;max-height:90px;object-fit:contain;border-radius:12px;" />
         <div class="sub">CheckList Accountability Process</div>
       </div>
       <div class="login-card" id="loginCard">
@@ -228,7 +228,7 @@
             <div class="dash-info-btn" onclick="event.stopPropagation();showWidgetInfo('score')">?</div>
             <div class="wow-hero-inner">
               <div style="flex:1">
-                <div class="wow-label">TODAY'S CLAP SCORE</div>
+                <div class="wow-label">TODAY'S CHECKLIST SCORE</div>
                 <div class="wow-score" id="heroScore">—</div>
                 <div class="wow-desc" id="heroDesc">Loading your performance data...</div>
                 <div id="heroBadges" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div>
@@ -3060,7 +3060,7 @@
 
     // ── WIDGET INFO POPUPS ──────────────────────────────────────
     const WIDGET_INFO = {
-      score: { title: 'Today\'s CLAP Score', body: 'Your score goes from 0% (perfect — all tasks done) to -100% (everything missed).<br><br><b>Formula:</b> -((missed ÷ total) × 100)<br><br>Example: 10 tasks, 8 done → score is <b>-20%</b><br><br>Weekly Avg shows your average score over the past 7 days.' },
+      score: { title: 'Today\'s Checklist Score', body: 'Your score goes from 0% (perfect — all tasks done) to -100% (everything missed).<br><br><b>Formula:</b> -((missed ÷ total) × 100)<br><br>Example: 10 tasks, 8 done → score is <b>-20%</b><br><br>Weekly Avg shows your average score over the past 7 days.' },
       star: { title: 'Star Performer', body: 'The employee who has completed the highest percentage of their tasks today.<br><br>Updates live as tasks are marked done.' },
       nudge: { title: 'Needs Nudge', body: 'The employee with the lowest task completion rate today who still has pending tasks.<br><br>Use this to know who to follow up with immediately.' },
       pulse: { title: 'Team Pulse', body: 'A real-time snapshot of your team right now:<br><br><b>Completed all</b> — done with everything<br><b>In progress</b> — done some, more pending<br><b>Yet to start</b> — no tasks done yet today' },
@@ -4357,7 +4357,7 @@
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([headers, example]);
       XLSX.utils.book_append_sheet(wb, ws, 'Task Templates');
-      XLSX.writeFile(wb, 'CLAP_Task_Import_Template.xlsx');
+      XLSX.writeFile(wb, 'Checklist_Task_Import_Template.xlsx');
     }
     function parseTaskCSV(text) { parseTaskRows(text.trim().split('\n').map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')))); }
         function parseTaskRows(rows) {
@@ -4896,7 +4896,7 @@
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent4)">${pct(doneOnTime, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done On Time</div><div style="font-size:0.8rem;color:var(--text-2)">${doneOnTime} tasks</div></div>
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent5)">${pct(doneLate, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done Late</div><div style="font-size:0.8rem;color:var(--text-2)">${doneLate} tasks</div></div>
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent3)">${pct(notDone, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Not Done</div><div style="font-size:0.8rem;color:var(--text-2)">${notDone} tasks</div></div>
-          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color: ${score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${score === null ? '—' : score + '%'}</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">CLAP Score</div></div>
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color: ${score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${score === null ? '—' : score + '%'}</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Checklist Score</div></div>
         </div>
         <div class="table-wrap">
           <table>
@@ -5273,7 +5273,7 @@
       const wb = XLSX.utils.book_new(); 
       const ws = XLSX.utils.aoa_to_sheet(rows); 
       XLSX.utils.book_append_sheet(wb, ws, 'Report'); 
-      XLSX.writeFile(wb, `CLAP_Report_${today()}.xlsx`); 
+      XLSX.writeFile(wb, `Checklist_Report_${today()}.xlsx`); 
     }
 
     function exportReportPDF() {
@@ -5330,7 +5330,7 @@
 
       const opt = {
         margin:       10,
-        filename:     'CLAP_Report_' + today() + '.pdf',
+        filename:     'Checklist_Report_' + today() + '.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true, logging: false },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
@@ -5566,7 +5566,7 @@
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(cache.rows);
       XLSX.utils.book_append_sheet(wb, ws, 'Tasks');
-      XLSX.writeFile(wb, 'CLAP_' + (TAB_LABEL[cache.tab] || 'Tasks') + '_' + today() + '.xlsx');
+      XLSX.writeFile(wb, 'Checklist_' + (TAB_LABEL[cache.tab] || 'Tasks') + '_' + today() + '.xlsx');
       toast('Exported ' + cache.rows.length + ' row(s)', 'success');
     }
     function exportAllTasksExcel() {
@@ -5587,7 +5587,7 @@
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(data);
       XLSX.utils.book_append_sheet(wb, ws, 'Tasks');
-      XLSX.writeFile(wb, 'CLAP_Task_List_' + today() + '.xlsx');
+      XLSX.writeFile(wb, 'Checklist_Task_List_' + today() + '.xlsx');
       toast('Exported ' + rows.length + ' tasks', 'success');
     }
 
@@ -7131,7 +7131,7 @@
         const snap = await db.collection('clients/' + APP.clientId + '/auditLog').orderBy('ts', 'desc').limit(500).get();
         const rows = [['Time', 'Action', 'By', 'Type']];
         snap.docs.forEach(function (d) { const l = d.data(); const dt = tsToDate(l.ts); rows.push([dt ? dt.toLocaleString('en-IN') : '', l.action || l.msg || '', l.by || '', l.type || '']); });
-        const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); XLSX.utils.book_append_sheet(wb, ws, 'Audit'); XLSX.writeFile(wb, 'CLAP_Audit_' + today() + '.xlsx');
+        const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); XLSX.utils.book_append_sheet(wb, ws, 'Audit'); XLSX.writeFile(wb, 'Checklist_Audit_' + today() + '.xlsx');
       } catch (e) { toast('Export failed', 'error'); }
     }
     // Write to audit log helper
@@ -7195,7 +7195,7 @@
           return taskMins - nowMins > 0 && taskMins - nowMins <= 15;
         });
         dueSoon.forEach(function (t) {
-          new Notification('CLAP — Task Due Soon', { body: t.name + ' is due at ' + t.plannedTime, icon: '/favicon.ico' });
+          new Notification('Checklist — Task Due Soon', { body: t.name + ' is due at ' + t.plannedTime, icon: '/favicon.ico' });
         });
       }, 300000);// every 5 min
     }
