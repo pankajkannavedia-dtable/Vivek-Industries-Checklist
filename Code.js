@@ -262,7 +262,9 @@ function _nextId(sheetName) {
   return pfx + String(max + 1).padStart(width, '0');
 }
 
-function _now() { return new Date().toISOString(); }
+// IST timestamp with explicit offset, e.g. 2026-12-14T00:13:04.759+05:30 (script time zone = Asia/Kolkata).
+// Still a valid ISO-8601 string, so new Date(...) / .slice(0,10) keep working — but the stored date/time is local, not UTC.
+function _now() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"); }
 function _coerce(v) {
   if (v === 'TRUE' || v === true) return true;
   if (v === 'FALSE' || v === false) return false;
@@ -1084,6 +1086,18 @@ function _isRotationTemplate(t) {
 }
 
 function generateDailyTasks(dateOverride) {
+  // Time-driven triggers pass an event object carrying `triggerUid`. A nightly trigger run must only ever
+  // happen ONCE per calendar day — if a second trigger (stray/duplicate) fires minutes later, skip it.
+  // Manual / "runGeneratorNow" runs (no triggerUid) are unaffected and rely on the row-level dedupe below.
+  const _isTriggerRun = !!(dateOverride && typeof dateOverride === 'object' && !(dateOverride instanceof Date) && dateOverride.triggerUid);
+  if (_isTriggerRun) {
+    const _props = PropertiesService.getScriptProperties();
+    const _today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    if (_props.getProperty('LAST_TRIGGER_GEN_DATE') === _today) {
+      Logger.log('generateDailyTasks: nightly trigger already ran for ' + _today + ' — skipping duplicate trigger fire (uid ' + dateOverride.triggerUid + ').');
+      return 0;
+    }
+  }
   // Prevent concurrent executions from racing each other and generating duplicate batches —
   // e.g. if a duplicate trigger exists, or a manual run overlaps with the real nightly trigger.
   const _lock = LockService.getScriptLock();
@@ -1096,6 +1110,7 @@ function generateDailyTasks(dateOverride) {
   try {
     const _n = _generateDailyTasksLocked(dateOverride);
     SpreadsheetApp.flush(); // FIX: commit new rows BEFORE releasing lock, so the next run sees them
+    if (_isTriggerRun) PropertiesService.getScriptProperties().setProperty('LAST_TRIGGER_GEN_DATE', Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'));
     return _n;
   } finally {
     _lock.releaseLock();
@@ -1117,7 +1132,22 @@ function _generateDailyTasksLocked(dateOverride) {
   const ds = Utilities.formatDate(todayD, Session.getScriptTimeZone(), 'yyyy-MM-dd');
   const dow = todayD.getDay(), dom = todayD.getDate(), mon = todayD.getMonth();
   const tmpls = _readAll('Templates').filter(t => t.isActive !== false && t.isActive !== 'FALSE');
-  const existing = _readAll('Tasks').filter(t => _dstr(t.plannedDate) === ds);
+  const _allTasks = _readAll('Tasks');
+  const existing = _allTasks.filter(t => _dstr(t.plannedDate) === ds);
+
+  // ── DUPLICATE GUARD ─────────────────────────────────────────────────────────────────────────
+  // One Set of keys "templateId|HH:mm|originDate" built from EVERY existing task row. Date/time cells are
+  // normalised in BOTH the script and spreadsheet time zones, so a Sheets auto-converted date/time cell can
+  // never slip past the check. Every task we are about to add is registered too (covers same-run repeats).
+  const _tzList = [Session.getScriptTimeZone()];
+  try { const _stz = SpreadsheetApp.openById(SS_ID).getSpreadsheetTimeZone(); if (_stz && _tzList.indexOf(_stz) < 0) _tzList.push(_stz); } catch (e) { }
+  const _fmtAll = (v, f) => v instanceof Date ? _tzList.map(z => Utilities.formatDate(v, z, f)) : [f === 'HH:mm' ? _tstr(v) : String(v || '').slice(0, 10)];
+  const _keySet = {};
+  function _addKey(tid, tm, od) {
+    _fmtAll(tm, 'HH:mm').forEach(tt => _fmtAll(od, 'yyyy-MM-dd').forEach(dd => { _keySet[String(tid) + '|' + tt + '|' + dd] = 1; }));
+  }
+  _allTasks.forEach(x => _addKey(x.templateId, x.plannedTime, x.originDate || x.plannedDate));
+  function _isDup(tid, tm, od) { return !!_keySet[String(tid) + '|' + _tstr(tm) + '|' + od]; }
 
   // ── HOLIDAY SHIFT SUPPORT ──────────────────────────────────────────────
   // A holiday itself only ever resolves to 'prev' or 'next' (no holiday-level skip anymore).
@@ -1287,8 +1317,8 @@ function _generateDailyTasksLocked(dateOverride) {
     times.forEach(function (tm) {
       // Dedup key = (templateId + time + originDate), NOT plannedDate — so a normal occurrence
       // and any holiday-shifted-in occurrence landing on the same day stay as separate rows.
-      const already = existing.concat(due).some(x => String(x.templateId) === String(t.id) && _tstr(x.plannedTime) === _tstr(tm) && _dstr(x.originDate || x.plannedDate) === ds);
-      if (already) return;
+      if (_isDup(t.id, tm, ds)) return;
+      _addKey(t.id, tm, ds);
       due.push({
         clientId: t.clientId, templateId: t.id, name: t.name, dept: t.dept,
         doerId: isRot ? rot.id : (sw ? sw.toDoerId : t.doerId),
@@ -1318,8 +1348,8 @@ function _generateDailyTasksLocked(dateOverride) {
       const sw = isRot ? null : swapFor(t.doerId);
       const dir = (h.shiftDir === 'next') ? 'next' : 'prev';
       times.forEach(function (tm) {
-        const already = existing.concat(due).some(x => String(x.templateId) === String(t.id) && _tstr(x.plannedTime) === _tstr(tm) && _dstr(x.originDate || x.plannedDate) === hds);
-        if (already) return;
+        if (_isDup(t.id, tm, hds)) return;
+        _addKey(t.id, tm, hds);
         due.push({
           clientId: t.clientId, templateId: t.id, name: t.name, dept: t.dept,
           doerId: isRot ? rot.id : (sw ? sw.toDoerId : t.doerId),
@@ -1349,8 +1379,8 @@ function _generateDailyTasksLocked(dateOverride) {
       const rot = isRot ? _resolveRotationDoer(t, ds) : null;
       const sw = isRot ? null : swapFor(t.doerId);
       times.forEach(function (tm) {
-        const already = existing.concat(due).some(x => String(x.templateId) === String(t.id) && _tstr(x.plannedTime) === _tstr(tm) && _dstr(x.originDate || x.plannedDate) === wds);
-        if (already) return;
+        if (_isDup(t.id, tm, wds)) return;
+        _addKey(t.id, tm, wds);
         due.push({
           clientId: t.clientId, templateId: t.id, name: t.name, dept: t.dept,
           doerId: isRot ? rot.id : (sw ? sw.toDoerId : t.doerId),
@@ -1377,8 +1407,8 @@ function _generateDailyTasksLocked(dateOverride) {
       const rot = isRot ? _resolveRotationDoer(t, ds) : null;
       const sw = isRot ? null : swapFor(t.doerId);
       times.forEach(function (tm) {
-        const already = existing.concat(due).some(x => String(x.templateId) === String(t.id) && _tstr(x.plannedTime) === _tstr(tm) && _dstr(x.originDate || x.plannedDate) === ds);
-        if (already) return;
+        if (_isDup(t.id, tm, ds)) return;
+        _addKey(t.id, tm, ds);
         due.push({
           clientId: t.clientId, templateId: t.id, name: t.name, dept: t.dept,
           doerId: isRot ? rot.id : (sw ? sw.toDoerId : t.doerId),
@@ -1424,6 +1454,40 @@ function debugWhyNotGenerated(templateId) {
     const rows = todays.filter(function (x) { return String(x.templateId) === String(t.id); });
     Logger.log(t.id + ' "' + t.name + '" freq=' + t.freq + ' isActive=' + t.isActive + ' rotationEnabled=' + t.rotationEnabled + ' [' + typeof t.rotationEnabled + ']' + ' scheduleConfig=' + t.scheduleConfig + rotInfo + ' | rows for today: ' + rows.length + (rows.length ? ' (' + rows.map(function (x) { return x.id + ':' + x.doerName + ':' + x.status; }).join(', ') + ')' : ''));
   });
+}
+
+/*** DIAGNOSTIC — run from the editor: lists every trigger. More than ONE generateDailyTasks trigger = duplicate runs. ***/
+function auditTriggers() {
+  const out = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction() + ' | ' + t.getEventType() + ' | uid ' + t.getUniqueId(); });
+  Logger.log(out.length + ' trigger(s):\n' + out.join('\n'));
+  return out;
+}
+
+/*** CLEANUP — removes duplicate task rows (same templateId + time + originDate + plannedDate). Never deletes DONE rows;
+     removes only not-done copies (keeps one if none is done). DRY RUN by default: pass false to actually delete. Optional dateStr limits it to one plannedDate. ***/
+function removeDuplicateTasks(dryRun, dateStr) {
+  dryRun = dryRun !== false;
+  const rows = _readAll('Tasks').filter(t => !dateStr || _dstr(t.plannedDate) === dateStr);
+  const groups = {};
+  rows.forEach(t => { const k = [t.templateId, _tstr(t.plannedTime), _dstr(t.originDate || t.plannedDate), _dstr(t.plannedDate)].join('|'); (groups[k] = groups[k] || []).push(t); });
+  const rank = t => (t.status === 'done' ? 0 : 1);
+  const del = [];
+  Object.keys(groups).forEach(k => {
+    const g = groups[k]; if (g.length < 2) return;
+    // DONE tasks are NEVER deleted. Only not-done copies are removed:
+    //  - if any copy is done  -> every not-done copy is removed
+    //  - if none is done      -> keep the lowest id, remove the rest
+    g.sort((a, b) => rank(a) - rank(b) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+    const keepOne = g[0].status !== 'done'; // no done copy: keep g[0]
+    g.forEach((t, i) => { if (t.status === 'done') return; if (keepOne && i === 0) return; del.push(t); });
+  });
+  Logger.log((dryRun ? 'DRY RUN — would delete ' : 'Deleting ') + del.length + ' duplicate row(s): ' + del.map(t => t.id).join(', '));
+  if (!dryRun) {
+    const sh = _sheet('Tasks');
+    del.map(t => t._row).sort((a, b) => b - a).forEach(r => sh.deleteRow(r)); // bottom-up so row numbers stay valid
+    SpreadsheetApp.flush();
+  }
+  return del.length;
 }
 
 /*** RUN ONCE — installs the nightly trigger ***/
@@ -1581,3 +1645,16 @@ function debugDoerScore() {
   Logger.log('Plain score (done/total): ' + (tot ? Math.round(done / tot * 100) : 0) + '% done  →  -' + (tot ? Math.round((tot - done) / tot * 100) : 0) + '%');
   Logger.log('App score (weighted, what screen shows): ' + (wT ? Math.round(-(wM / wT) * 100) : 0) + '%');
 }
+
+
+
+
+
+// ----------------------- FOR TESTING PURPOSE ONLY----------------------
+// ----------------------- FOR TESTING PURPOSE ONLY----------------------
+
+function runDedupePreview() { removeDuplicateTasks(true, '2026-12-14'); }
+function runDedupeDelete()  { removeDuplicateTasks(false, '2026-12-14'); }
+
+// ----------------------- FOR TESTING PURPOSE ONLY----------------------
+// ----------------------- FOR TESTING PURPOSE ONLY----------------------
