@@ -7,7 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>C.L.A.P — CheckList Accountability Process</title>
+  <title>Checklist — Vivek Industries</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" />
@@ -15,10 +16,12 @@
   <link rel="dns-prefetch" href="https://cdn.sheetjs.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
       rel="stylesheet" />
   </noscript>
 
@@ -39,23 +42,58 @@
     setTimeout(endBoot, 10000); /* safety net: never leave the user stuck on the splash */
   </script>
   <style>
-    #bootSplash { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; flex-direction: column; gap: 16px; background: #0b0f19; color: #cbd5e1; font: 500 14px system-ui, sans-serif; }
-    html.booting #bootSplash { display: flex; }
-    html.via-hub .sb-signout { display: none !important; }
-    #bootSplash .bs-spin { width: 38px; height: 38px; border: 3px solid rgba(255,255,255,.15); border-top-color: #6c8cff; border-radius: 50%; animation: bsSpin .8s linear infinite; }
-    @keyframes bsSpin { to { transform: rotate(360deg); } }
+    #bootSplash {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      background: #0b0f19;
+      color: #cbd5e1;
+      font: 500 14px system-ui, sans-serif;
+    }
+
+    html.booting #bootSplash {
+      display: flex;
+    }
+
+    html.via-hub .sb-signout {
+      display: none !important;
+    }
+
+    #bootSplash .bs-spin {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(255, 255, 255, .15);
+      border-top-color: #6c8cff;
+      border-radius: 50%;
+      animation: bsSpin .8s linear infinite;
+    }
+
+    @keyframes bsSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
   </style>
 
 </head>
 
 <body>
-  <div id="bootSplash"><div class="bs-spin"></div><div>Loading your checklist…</div></div>
+  <div id="bootSplash">
+    <div class="bs-spin"></div>
+    <div>Loading your checklist…</div>
+  </div>
 
   <!-- LOGIN SCREEN -->
   <div id="loginScreen">
     <div class="login-wrap">
       <div class="login-logo">
-        <img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" alt="Vivek Industries" style="display:block;margin:0 auto 10px;width:100%;max-width:220px;max-height:90px;object-fit:contain;border-radius:12px;" />
+        <img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" alt="Vivek Industries"
+          style="display:block;margin:0 auto 10px;width:100%;max-width:220px;max-height:90px;object-fit:contain;border-radius:12px;" />
         <div class="sub">CheckList Accountability Process</div>
       </div>
       <div class="login-card" id="loginCard">
@@ -63,7 +101,8 @@
         <p class="role-hint">Sign in to your workspace</p>
         <div class="form-group">
           <label>Email / User ID</label>
-          <input type="text" id="loginUser" placeholder="Enter your email or User ID (e.g. U008)" autocomplete="username" />
+          <input type="text" id="loginUser" placeholder="Enter your email or User ID (e.g. U008)"
+            autocomplete="username" />
         </div>
         <div class="form-group">
           <label>Password</label>
@@ -306,7 +345,8 @@
         <div class="dash-row dash-row-r2" style="gap:8px">
 
           <!-- Today's Tasks -->
-          <div class="wow-card glass-card" id="dashTodayTasksCard" style="display:flex;flex-direction:column;height:340px">
+          <div class="wow-card glass-card" id="dashTodayTasksCard"
+            style="display:flex;flex-direction:column;height:340px">
             <div class="dash-tasks-header">
               <div class="wow-label" style="margin-bottom:0">TODAY'S TASKS</div>
               <div style="display:flex;gap:6px">
@@ -479,7 +519,8 @@
             </div>
             <div style="display:flex;gap:8px">
               <button class="btn btn-ghost btn-sm" onclick="exportAllTasksExcel()">Export All</button>
-              <button class="btn btn-ghost btn-sm" id="exportTabBtn" onclick="exportCurrentTabExcel()">Export This Tab</button>
+              <button class="btn btn-ghost btn-sm" id="exportTabBtn" onclick="exportCurrentTabExcel()">Export This
+                Tab</button>
               <button class="btn btn-accent btn-sm" id="addTaskBtn" onclick="openAddTask()">+ Add Task</button>
             </div>
           </div>
@@ -537,7 +578,9 @@
             </select>
             <select class="filter-select" id="taskPriorityFilter" onchange="renderTasks()">
               <option value="">All Priorities</option>
-              <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+              <option value="H">High</option>
+              <option value="M">Medium</option>
+              <option value="L">Low</option>
             </select>
             <select class="filter-select" id="taskStatusFilter" onchange="renderTasks()">
               <option value="active" selected>Active</option>
@@ -634,12 +677,17 @@
             </select>
             <select class="filter-select" id="todayFreqFilter" onchange="renderTodayTasksTable()">
               <option value="">All Frequencies</option>
-              <option value="D">Daily</option><option value="W">Weekly</option><option value="M">Monthly</option>
-              <option value="Q">Quarterly</option><option value="Y">Yearly</option>
+              <option value="D">Daily</option>
+              <option value="W">Weekly</option>
+              <option value="M">Monthly</option>
+              <option value="Q">Quarterly</option>
+              <option value="Y">Yearly</option>
             </select>
             <select class="filter-select" id="todayPriorityFilter" onchange="renderTodayTasksTable()">
               <option value="">All Priorities</option>
-              <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+              <option value="H">High</option>
+              <option value="M">Medium</option>
+              <option value="L">Low</option>
             </select>
             <select class="filter-select" id="todayStatusFilter" onchange="renderTodayTasksTable()">
               <option value="">All Status</option>
@@ -706,12 +754,17 @@
             </select>
             <select class="filter-select" id="tomorrowFreqFilter" onchange="renderTomorrowTasksTable()">
               <option value="">All Frequencies</option>
-              <option value="D">Daily</option><option value="W">Weekly</option><option value="M">Monthly</option>
-              <option value="Q">Quarterly</option><option value="Y">Yearly</option>
+              <option value="D">Daily</option>
+              <option value="W">Weekly</option>
+              <option value="M">Monthly</option>
+              <option value="Q">Quarterly</option>
+              <option value="Y">Yearly</option>
             </select>
             <select class="filter-select" id="tomorrowPriorityFilter" onchange="renderTomorrowTasksTable()">
               <option value="">All Priorities</option>
-              <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+              <option value="H">High</option>
+              <option value="M">Medium</option>
+              <option value="L">Low</option>
             </select>
             <select class="filter-select" id="tomorrowSortBy" onchange="renderTomorrowTasksTable()">
               <option value="time">Sort: Time</option>
@@ -725,11 +778,22 @@
             <div class="table-wrap">
               <table style="table-layout:fixed;width:100%;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:26%" /><col style="width:14%" /><col style="width:22%" />
-                  <col style="width:9%" /><col style="width:11%" /><col style="width:10%" />
+                  <col style="width:26%" />
+                  <col style="width:14%" />
+                  <col style="width:22%" />
+                  <col style="width:9%" />
+                  <col style="width:11%" />
+                  <col style="width:10%" />
                 </colgroup>
                 <thead>
-                  <tr><th>Task Name</th><th>Department</th><th>Assigned To</th><th>Freq</th><th>Time</th><th>Pri</th></tr>
+                  <tr>
+                    <th>Task Name</th>
+                    <th>Department</th>
+                    <th>Assigned To</th>
+                    <th>Freq</th>
+                    <th>Time</th>
+                    <th>Pri</th>
+                  </tr>
                 </thead>
                 <tbody id="tomorrowTasksTbody"></tbody>
               </table>
@@ -750,19 +814,26 @@
             </select>
             <select class="filter-select" id="pendingFreqFilter" onchange="renderAllPendingTable()">
               <option value="">All Frequencies</option>
-              <option value="D">Daily</option><option value="W">Weekly</option><option value="M">Monthly</option>
-              <option value="Q">Quarterly</option><option value="Y">Yearly</option>
+              <option value="D">Daily</option>
+              <option value="W">Weekly</option>
+              <option value="M">Monthly</option>
+              <option value="Q">Quarterly</option>
+              <option value="Y">Yearly</option>
             </select>
             <select class="filter-select" id="pendingPriorityFilter" onchange="renderAllPendingTable()">
               <option value="">All Priorities</option>
-              <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+              <option value="H">High</option>
+              <option value="M">Medium</option>
+              <option value="L">Low</option>
             </select>
             <select class="filter-select" id="pendingStatusFilter" onchange="renderAllPendingTable()">
               <option value="">All Status</option>
               <option value="awaiting">Awaiting approval</option>
             </select>
-            <input type="date" id="pendingDateFrom" class="search-input" style="flex:none;width:150px" onchange="renderAllPendingTable()" title="From date"/>
-            <input type="date" id="pendingDateTo" class="search-input" style="flex:none;width:150px" onchange="renderAllPendingTable()" title="To date"/>
+            <input type="date" id="pendingDateFrom" class="search-input" style="flex:none;width:150px"
+              onchange="renderAllPendingTable()" title="From date" />
+            <input type="date" id="pendingDateTo" class="search-input" style="flex:none;width:150px"
+              onchange="renderAllPendingTable()" title="To date" />
             <select class="filter-select" id="pendingSortBy" onchange="renderAllPendingTable()">
               <option value="date">Sort: Date (oldest first)</option>
               <option value="priority">Sort: Priority</option>
@@ -818,15 +889,22 @@
             </select>
             <select class="filter-select" id="completedFreqFilter" onchange="renderAllCompletedTable()">
               <option value="">All Frequencies</option>
-              <option value="D">Daily</option><option value="W">Weekly</option><option value="M">Monthly</option>
-              <option value="Q">Quarterly</option><option value="Y">Yearly</option>
+              <option value="D">Daily</option>
+              <option value="W">Weekly</option>
+              <option value="M">Monthly</option>
+              <option value="Q">Quarterly</option>
+              <option value="Y">Yearly</option>
             </select>
             <select class="filter-select" id="completedPriorityFilter" onchange="renderAllCompletedTable()">
               <option value="">All Priorities</option>
-              <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+              <option value="H">High</option>
+              <option value="M">Medium</option>
+              <option value="L">Low</option>
             </select>
-            <input type="date" id="completedDateFrom" class="search-input" style="flex:none;width:150px" onchange="renderAllCompletedTable()" title="From date"/>
-            <input type="date" id="completedDateTo" class="search-input" style="flex:none;width:150px" onchange="renderAllCompletedTable()" title="To date"/>
+            <input type="date" id="completedDateFrom" class="search-input" style="flex:none;width:150px"
+              onchange="renderAllCompletedTable()" title="From date" />
+            <input type="date" id="completedDateTo" class="search-input" style="flex:none;width:150px"
+              onchange="renderAllCompletedTable()" title="To date" />
             <select class="filter-select" id="completedSortBy" onchange="renderAllCompletedTable()">
               <option value="date_desc">Sort: Date (newest first)</option>
               <option value="date_asc">Sort: Date (oldest first)</option>
@@ -839,13 +917,29 @@
             <div class="table-wrap">
               <table style="table-layout:fixed;width:100%;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:20%" /><col style="width:11%" /><col style="width:11%" /><col style="width:6%" />
-                  <col style="width:8%" /><col style="width:6%" /><col style="width:9%" /><col style="width:9%" /><col style="width:6%" /><col style="width:14%" />
+                  <col style="width:20%" />
+                  <col style="width:11%" />
+                  <col style="width:11%" />
+                  <col style="width:6%" />
+                  <col style="width:8%" />
+                  <col style="width:6%" />
+                  <col style="width:9%" />
+                  <col style="width:9%" />
+                  <col style="width:6%" />
+                  <col style="width:14%" />
                 </colgroup>
                 <thead>
                   <tr>
-                    <th>Task Name</th><th>Department</th><th>Assigned To</th><th>Freq</th>
-                    <th>Date</th><th>Pri</th><th>Done By</th><th>Completed At</th><th>Proof</th><th>Actions</th>
+                    <th>Task Name</th>
+                    <th>Department</th>
+                    <th>Assigned To</th>
+                    <th>Freq</th>
+                    <th>Date</th>
+                    <th>Pri</th>
+                    <th>Done By</th>
+                    <th>Completed At</th>
+                    <th>Proof</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="completedTasksTbody"></tbody>
@@ -868,12 +962,17 @@
             </select>
             <select class="filter-select" id="futureFreqFilter" onchange="renderFutureTasksTable()">
               <option value="">All Frequencies</option>
-              <option value="D">Daily</option><option value="W">Weekly</option><option value="M">Monthly</option>
-              <option value="Q">Quarterly</option><option value="Y">Yearly</option>
+              <option value="D">Daily</option>
+              <option value="W">Weekly</option>
+              <option value="M">Monthly</option>
+              <option value="Q">Quarterly</option>
+              <option value="Y">Yearly</option>
             </select>
             <select class="filter-select" id="futurePriorityFilter" onchange="renderFutureTasksTable()">
               <option value="">All Priorities</option>
-              <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+              <option value="H">High</option>
+              <option value="M">Medium</option>
+              <option value="L">Low</option>
             </select>
             <select class="filter-select" id="futureSortBy" onchange="renderFutureTasksTable()">
               <option value="date">Sort: Date</option>
@@ -886,11 +985,24 @@
             <div class="table-wrap">
               <table style="table-layout:fixed;width:100%;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:24%" /><col style="width:12%" /><col style="width:12%" />
-                  <col style="width:7%" /><col style="width:12%" /><col style="width:9%" /><col style="width:9%" />
+                  <col style="width:24%" />
+                  <col style="width:12%" />
+                  <col style="width:12%" />
+                  <col style="width:7%" />
+                  <col style="width:12%" />
+                  <col style="width:9%" />
+                  <col style="width:9%" />
                 </colgroup>
                 <thead>
-                  <tr><th>Task Name</th><th>Department</th><th>Assigned To</th><th>Freq</th><th>Date</th><th>Time</th><th>Pri</th></tr>
+                  <tr>
+                    <th>Task Name</th>
+                    <th>Department</th>
+                    <th>Assigned To</th>
+                    <th>Freq</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Pri</th>
+                  </tr>
                 </thead>
                 <tbody id="futureTasksTbody"></tbody>
               </table>
@@ -917,13 +1029,16 @@
               </div>
               <input type="file" id="taskFileInput" accept=".csv,.xlsx,.xls" style="display:none"
                 onchange="handleTaskFile(this.files[0])" />
-              <button class="btn btn-ghost btn-sm" style="margin-top:14px;width:100%" onclick="downloadTaskImportTemplate()">⬇ Download Blank Template (.xlsx)</button>
-              <p style="font-size:0.76rem;color:var(--text-3);margin-top:6px">Each row becomes a recurring Task Template — not a one-time task. Template IDs are generated automatically; leave that out of your file.</p>
+              <button class="btn btn-ghost btn-sm" style="margin-top:14px;width:100%"
+                onclick="downloadTaskImportTemplate()">⬇ Download Blank Template (.xlsx)</button>
+              <p style="font-size:0.76rem;color:var(--text-3);margin-top:6px">Each row becomes a recurring Task Template
+                — not a one-time task. Template IDs are generated automatically; leave that out of your file.</p>
             </div>
             <div class="card">
               <h3 style="font-size:1rem;font-weight:700;color:var(--text-1);margin-bottom:12px">Required File Format
               </h3>
-              <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:6px">Each row will become a recurring Task Template (like one made manually in "+ Add Task") — not a one-time task.</p>
+              <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:6px">Each row will become a recurring Task
+                Template (like one made manually in "+ Add Task") — not a one-time task.</p>
               <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:14px">Your CSV / Excel must have these exact
                 column headers in row 1:</p>
               <div style="overflow-x:auto">
@@ -1220,7 +1335,8 @@
           <button class="inner-tab active" onclick="switchSettingsTab('company',this)">Company</button>
           <button class="inner-tab" onclick="switchSettingsTab('logo',this)">Logo & Branding</button>
           <button class="inner-tab" onclick="switchSettingsTab('email',this)">Email</button>
-          <button class="inner-tab" id="waSettingsTab" style="display:none" onclick="switchSettingsTab('whatsapp',this)">WhatsApp</button>
+          <button class="inner-tab" id="waSettingsTab" style="display:none"
+            onclick="switchSettingsTab('whatsapp',this)">WhatsApp</button>
           <button class="inner-tab" id="saCredsTab" onclick="switchSettingsTab('sacreds',this)" style="display:none">SA
             Credentials</button>
         </div>
@@ -1294,47 +1410,136 @@
         </div>
         <div id="settings-whatsapp" style="display:none">
           <div class="card">
-            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:6px">WhatsApp Priority Trigger Settings</h3>
-            <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:4px">Set how many minutes BEFORE the task's Planned Date &amp; Time the WhatsApp reminder should be sent.</p>
-            <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:20px">Example: Task at 3:00 PM → High 2:30 PM | Medium 2:45 PM | Low 2:55 PM</p>
+            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:6px">WhatsApp
+              Priority Trigger Settings</h3>
+            <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:4px">Set how many minutes BEFORE the task's
+              Planned Date &amp; Time the WhatsApp reminder should be sent.</p>
+            <p style="font-size:0.82rem;color:var(--text-3);margin-bottom:20px">Example: Task at 3:00 PM → High 2:30 PM
+              | Medium 2:45 PM | Low 2:55 PM</p>
             <style>
-              .wp-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:nowrap}
-              .wp-row .form-group{flex:1 1 0;min-width:0;margin-bottom:0}
-              .wp-row .wp-trig{flex:0 0 auto}
-              .form-group label.wp-tg{display:inline-flex;align-items:center;gap:12px;height:36px;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;position:relative}
-              .wp-tg input{position:absolute;opacity:0;width:0;height:0}
-              .wp-tg .wp-track{display:block;position:relative;flex:0 0 52px;width:52px;height:28px;border-radius:14px;background:#9aa9b8;border:1px solid #7f90a1;transition:background .15s}
-              .wp-tg .wp-track::before{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
-              .wp-tg input:checked+.wp-track{background:#22a06b;border-color:#1b8a5b}
-              .wp-tg input:checked+.wp-track::before{transform:translateX(24px)}
-              .wp-tg .wp-lbl{font-weight:700;font-size:.9rem;min-width:28px;color:var(--text-1)}
-              @media(max-width:700px){.wp-row{flex-wrap:wrap}.wp-row .form-group{flex:1 1 40%}}
+              .wp-row {
+                display: flex;
+                gap: 16px;
+                align-items: flex-end;
+                flex-wrap: nowrap
+              }
+
+              .wp-row .form-group {
+                flex: 1 1 0;
+                min-width: 0;
+                margin-bottom: 0
+              }
+
+              .wp-row .wp-trig {
+                flex: 0 0 auto
+              }
+
+              .form-group label.wp-tg {
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                height: 36px;
+                margin: 0;
+                cursor: pointer;
+                text-transform: none;
+                letter-spacing: 0;
+                position: relative
+              }
+
+              .wp-tg input {
+                position: absolute;
+                opacity: 0;
+                width: 0;
+                height: 0
+              }
+
+              .wp-tg .wp-track {
+                display: block;
+                position: relative;
+                flex: 0 0 52px;
+                width: 52px;
+                height: 28px;
+                border-radius: 14px;
+                background: #9aa9b8;
+                border: 1px solid #7f90a1;
+                transition: background .15s
+              }
+
+              .wp-tg .wp-track::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: #fff;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+                transition: transform .15s
+              }
+
+              .wp-tg input:checked+.wp-track {
+                background: #22a06b;
+                border-color: #1b8a5b
+              }
+
+              .wp-tg input:checked+.wp-track::before {
+                transform: translateX(24px)
+              }
+
+              .wp-tg .wp-lbl {
+                font-weight: 700;
+                font-size: .9rem;
+                min-width: 28px;
+                color: var(--text-1)
+              }
+
+              @media(max-width:700px) {
+                .wp-row {
+                  flex-wrap: wrap
+                }
+
+                .wp-row .form-group {
+                  flex: 1 1 40%
+                }
+              }
             </style>
             <div class="wp-row">
-              <div class="form-group"><label>High (min)</label><input type="number" min="0" id="wpHigh" class="search-input" style="flex:none;width:100%" /></div>
-              <div class="form-group"><label>Medium (min)</label><input type="number" min="0" id="wpMedium" class="search-input" style="flex:none;width:100%" /></div>
-              <div class="form-group"><label>Low (min)</label><input type="number" min="0" id="wpLow" class="search-input" style="flex:none;width:100%" /></div>
-              <div class="form-group"><label>IF Delay (min)</label><input type="number" min="0" id="wpDelay" class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>High (min)</label><input type="number" min="0" id="wpHigh"
+                  class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>Medium (min)</label><input type="number" min="0" id="wpMedium"
+                  class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>Low (min)</label><input type="number" min="0" id="wpLow"
+                  class="search-input" style="flex:none;width:100%" /></div>
+              <div class="form-group"><label>IF Delay (min)</label><input type="number" min="0" id="wpDelay"
+                  class="search-input" style="flex:none;width:100%" /></div>
             </div>
             <div class="form-group" style="margin-top:22px">
               <label>Trigger Status</label>
-              <label class="wp-tg"><input type="checkbox" id="wpTrigger" onchange="$id('wpTrigLbl').textContent=this.checked?'On':'Off'" /><span class="wp-track"></span><span class="wp-lbl" id="wpTrigLbl">Off</span></label>
+              <label class="wp-tg"><input type="checkbox" id="wpTrigger"
+                  onchange="$id('wpTrigLbl').textContent=this.checked?'On':'Off'" /><span class="wp-track"></span><span
+                  class="wp-lbl" id="wpTrigLbl">Off</span></label>
             </div>
-            <button class="btn btn-accent" style="margin-top:20px" onclick="saveWhatsappSettings()">Save Settings</button>
+            <button class="btn btn-accent" style="margin-top:20px" onclick="saveWhatsappSettings()">Save
+              Settings</button>
           </div>
         </div>
         <div id="settings-sacreds" style="display:none">
           <div class="card" style="margin-bottom:16px">
-            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:6px">Platform Logo</h3>
-            <p style="font-size:0.8rem;color:var(--text-3);margin-bottom:16px">Shown in the sidebar for Super Admin only. Each client uploads their own logo separately.</p>
+            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:6px">Platform Logo
+            </h3>
+            <p style="font-size:0.8rem;color:var(--text-3);margin-bottom:16px">Shown in the sidebar for Super Admin
+              only. Each client uploads their own logo separately.</p>
             <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
-              <div style="width:110px;height:80px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(255,255,255,0.6);flex-shrink:0">
-                <img id="saLogoPreview" src="" alt="" style="max-width:100%;max-height:100%;object-fit:contain"/>
+              <div
+                style="width:110px;height:80px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(255,255,255,0.6);flex-shrink:0">
+                <img id="saLogoPreview" src="" alt="" style="max-width:100%;max-height:100%;object-fit:contain" />
               </div>
               <div style="flex:1;min-width:240px">
                 <div class="form-group" style="margin-bottom:10px">
                   <label>Logo Image URL</label>
-                  <input type="url" id="saLogoUrl" class="search-input" style="flex:none;width:100%" placeholder="https://..." oninput="previewSALogo()"/>
+                  <input type="url" id="saLogoUrl" class="search-input" style="flex:none;width:100%"
+                    placeholder="https://..." oninput="previewSALogo()" />
                 </div>
                 <div style="display:flex;gap:8px">
                   <button class="btn btn-accent btn-sm" onclick="savePlatformLogo()">Save Logo</button>
@@ -1343,8 +1548,9 @@
               </div>
             </div>
           </div>
-        <div class="card">
-          <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:20px">Change SA Credentials</h3>
+          <div class="card">
+            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:20px">Change SA
+              Credentials</h3>
             <div class="grid-2">
               <div class="form-group"><label>SA Email</label><input type="email" id="saEmail" class="search-input"
                   style="flex:none;width:100%" />
@@ -1362,7 +1568,7 @@
       <!-- TV DASHBOARD PAGE (55) -->
       <div id="tvDashboard">
         <div class="tv-header">
-          <div class="tv-brand">C.L.A.P</div>
+          <div class="tv-brand">Checklist</div>
           <div id="tvCompany" style="font-size:1.1rem;color:var(--text-2);font-weight:600"></div>
           <div style="display:flex;align-items:center;gap:16px">
             <div class="tv-time" id="tvTime">--:--</div>
@@ -1481,7 +1687,8 @@
         <h3>Reject Task</h3><button class="modal-close" onclick="closeModal('rejectTaskModal')">✕</button>
       </div>
       <div class="modal-body">
-        <div class="form-group"><label>Reason *</label><input type="text" id="rejReason" class="search-input" style="flex:none;width:100%" placeholder="Why is this task being rejected?"/></div>
+        <div class="form-group"><label>Reason *</label><input type="text" id="rejReason" class="search-input"
+            style="flex:none;width:100%" placeholder="Why is this task being rejected?" /></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="closeModal('rejectTaskModal')">Cancel</button>
@@ -1515,7 +1722,8 @@
           </div>
           <div class="form-group" style="grid-column:1/-1">
             <label>Doer Rotation</label>
-            <label class="toggle-switch" style="margin-top:6px"><input type="checkbox" id="tRotationEnabled" onchange="toggleRotationUI()"/><span class="toggle-slider"></span></label>
+            <label class="toggle-switch" style="margin-top:6px"><input type="checkbox" id="tRotationEnabled"
+                onchange="toggleRotationUI()" /><span class="toggle-slider"></span></label>
           </div>
           <div id="tRotationWrap" style="display:none;grid-column:1/-1">
             <div class="grid-2">
@@ -1531,10 +1739,13 @@
               </div>
               <div class="form-group">
                 <label>Rotation Length (days)</label>
-                <input type="number" id="tRotationDays" class="search-input" style="flex:none;width:100%" value="7" min="1" />
+                <input type="number" id="tRotationDays" class="search-input" style="flex:none;width:100%" value="7"
+                  min="1" />
               </div>
             </div>
-            <p style="font-size:0.76rem;color:var(--text-3);margin-top:4px">1st Doer starts on the day this template is created. After the rotation length, it hands off to 2nd Doer, then back to 1st, repeating. This template will not appear in Task Swaps.</p>
+            <p style="font-size:0.76rem;color:var(--text-3);margin-top:4px">1st Doer starts on the day this template is
+              created. After the rotation length, it hands off to 2nd Doer, then back to 1st, repeating. This template
+              will not appear in Task Swaps.</p>
           </div>
           <div class="form-group"><label>Frequency *</label>
             <select id="tFreq" class="filter-select" style="width:100%">
@@ -1734,7 +1945,7 @@
   <!-- Print area -->
   <div id="printArea" style="display:none">
     <div class="print-header">
-      <h2>C.L.A.P — Task Report</h2>
+      <h2>Checklist — Task Report</h2>
       <p id="printSubtitle"></p>
     </div>
     <table id="printTable" style="width:100%;border-collapse:collapse;font-size:11px">
@@ -2312,12 +2523,12 @@
       if (window.innerWidth > 900) {
         const hidden = !$id('sidebar').classList.contains('closed');
         applyDesktopSidebar(hidden);
-        try { localStorage.setItem('sidebarHidden', hidden ? '1' : '0'); } catch (e) {}
+        try { localStorage.setItem('sidebarHidden', hidden ? '1' : '0'); } catch (e) { }
         return;
       }
       $id('sidebar').classList.toggle('mobile-open'); $id('sidebarOverlay').classList.toggle('show');
     }
-    try { if (localStorage.getItem('sidebarHidden') === '1' && window.innerWidth > 900) applyDesktopSidebar(true); } catch (e) {}
+    try { if (localStorage.getItem('sidebarHidden') === '1' && window.innerWidth > 900) applyDesktopSidebar(true); } catch (e) { }
     function closeSidebar() { $id('sidebar').classList.remove('mobile-open'); $id('sidebarOverlay').classList.remove('show'); }
 
     function switchTasksTab(tab, el) {
@@ -2381,9 +2592,11 @@
       const canDone = APP.role === 'admin' || APP.role === 'pc';
       await loadAttachmentIndex();
       if (($id('pendingStatusFilter') && $id('pendingStatusFilter').value) === 'awaiting') tasks = tasks.filter(t => _pendingReqFor(t.id));
-      APP._currentTabRows = { tab: 'pending', rows: tasks.map(function (t) {
-        return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Freq': t.freq || 'D', 'Date': t.plannedDate, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Status': 'Pending' };
-      }) };
+      APP._currentTabRows = {
+        tab: 'pending', rows: tasks.map(function (t) {
+          return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Freq': t.freq || 'D', 'Date': t.plannedDate, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Status': 'Pending' };
+        })
+      };
       if (!$id('pendingTasksTbody')) return;
       $id('pendingTasksTbody').innerHTML = tasks.map(function (t) {
         const isOverdue = t.plannedDate && t.plannedDate < today();
@@ -2453,9 +2666,11 @@
       });
       await loadAttachmentIndex();
       const canUndo = APP.role === 'admin' || APP.role === 'pc';
-      APP._currentTabRows = { tab: 'completed', rows: tasks.map(function (t) {
-        return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Freq': t.freq || 'D', 'Date': t.plannedDate, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Done By': t.doneBy || '', 'Completed At': t.completedAt ? new Date(t.completedAt).toLocaleString('en-IN') : '' };
-      }) };
+      APP._currentTabRows = {
+        tab: 'completed', rows: tasks.map(function (t) {
+          return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Freq': t.freq || 'D', 'Date': t.plannedDate, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Done By': t.doneBy || '', 'Completed At': t.completedAt ? new Date(t.completedAt).toLocaleString('en-IN') : '' };
+        })
+      };
       if (!$id('completedTasksTbody')) return;
       $id('completedTasksTbody').innerHTML = tasks.map(function (t) {
         const late = isLate(t) ? ' <span class="late-badge">LATE</span>' : '';
@@ -2495,10 +2710,10 @@
     // don't exist in the Tasks sheet yet (only generated by the nightly trigger), so we simulate
     // the same due-date logic client-side. Starts from tomorrow to avoid duplicating Today's Tasks.
     // Bidirectional swap lookup for a given date — mirrors the backend's swapFor() in generateDailyTasks.
-        // Bidirectional swap lookup for a given date — mirrors the backend's swapFor() in generateDailyTasks.
+    // Bidirectional swap lookup for a given date — mirrors the backend's swapFor() in generateDailyTasks.
     function _swapForDate(swaps, doerId, ds) {
       const s = (swaps || []).find(function (x) {
-                return x.status === 'active' && ds >= x.startDate && ds <= x.endDate &&
+        return x.status === 'active' && ds >= x.startDate && ds <= x.endDate &&
           String(x.fromDoerId) === String(doerId);
       });
       if (!s) return null;
@@ -2710,18 +2925,20 @@
       });
       const FREQ = { D: 'Daily', W: 'Weekly', M: 'Monthly', Q: 'Quarterly', Y: 'Yearly' };
       if ($id('tabTomorrowCount')) $id('tabTomorrowCount').textContent = rows.length;
-      APP._currentTabRows = { tab: 'tomorrow', rows: rows.map(function (t) {
-        return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Frequency': FREQ[t.freq] || t.freq, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium' };
-      }) };
+      APP._currentTabRows = {
+        tab: 'tomorrow', rows: rows.map(function (t) {
+          return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Frequency': FREQ[t.freq] || t.freq, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium' };
+        })
+      };
       if (!$id('tomorrowTasksTbody')) return;
       $id('tomorrowTasksTbody').innerHTML = rows.map(function (t) {
         return '<tr>'
           + '<td><span class="td-name">' + escHtml(t.name) + '</span></td>'
           + '<td>' + escHtml(t.dept || '—') + '</td>'
           + '<td>' + escHtml(t.doerName || '—')
-            + (t.rotation ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px">↻ Rotation</span>' : '')
-            + (t.swapped ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px">Swapped</span>' : '')
-            + (t.shifted ? ' <span class="badge badge-gold" style="font-size:0.62rem;padding:2px 6px" title="Originally due ' + fmtDate(t.originDate) + '">From ' + fmtDate(t.originDate) + '</span>' : '')
+          + (t.rotation ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px">↻ Rotation</span>' : '')
+          + (t.swapped ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px">Swapped</span>' : '')
+          + (t.shifted ? ' <span class="badge badge-gold" style="font-size:0.62rem;padding:2px 6px" title="Originally due ' + fmtDate(t.originDate) + '">From ' + fmtDate(t.originDate) + '</span>' : '')
           + '</td>'
           + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (FREQ[t.freq] || t.freq || 'D') + '</span></td>'
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
@@ -2766,18 +2983,20 @@
         return (a.plannedDate + a.plannedTime).localeCompare(b.plannedDate + b.plannedTime);
       });
       const FREQ = { D: 'Daily', W: 'Weekly', M: 'Monthly', Q: 'Quarterly', Y: 'Yearly' };
-      APP._currentTabRows = { tab: 'future', rows: rows.map(function (t) {
-        return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Frequency': FREQ[t.freq] || t.freq, 'Date': t.plannedDate, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium' };
-      }) };
+      APP._currentTabRows = {
+        tab: 'future', rows: rows.map(function (t) {
+          return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Frequency': FREQ[t.freq] || t.freq, 'Date': t.plannedDate, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium' };
+        })
+      };
       if (!$id('futureTasksTbody')) return;
       $id('futureTasksTbody').innerHTML = rows.map(function (t) {
         return '<tr>'
           + '<td><span class="td-name">' + escHtml(t.name) + '</span></td>'
           + '<td>' + escHtml(t.dept || '—') + '</td>'
           + '<td>' + escHtml(t.doerName || '—')
-            + (t.rotation ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px" title="Doer rotation">↻ Rotation</span>' : '')
-            + (t.swapped ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px" title="Reassigned via active swap">Swapped</span>' : '')
-            + (t.shifted ? ' <span class="badge badge-gold" style="font-size:0.62rem;padding:2px 6px" title="Originally due ' + fmtDate(t.originDate) + '">From ' + fmtDate(t.originDate) + '</span>' : '')
+          + (t.rotation ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px" title="Doer rotation">↻ Rotation</span>' : '')
+          + (t.swapped ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px" title="Reassigned via active swap">Swapped</span>' : '')
+          + (t.shifted ? ' <span class="badge badge-gold" style="font-size:0.62rem;padding:2px 6px" title="Originally due ' + fmtDate(t.originDate) + '">From ' + fmtDate(t.originDate) + '</span>' : '')
           + '</td>'
           + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (FREQ[t.freq] || t.freq || 'D') + '</span></td>'
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(t.plannedDate) + '</td>'
@@ -2960,7 +3179,7 @@
       if (wa) {
         if (weeklyTasks && weeklyTasks.avg !== undefined) {
           wa.textContent = weeklyTasks.avg + '%';
-          wa.style.color =weeklyTasks.avg === 0 ? '#30d158' : weeklyTasks.avg > -30 ? '#ff9f0a' : '#ff453a';
+          wa.style.color = weeklyTasks.avg === 0 ? '#30d158' : weeklyTasks.avg > -30 ? '#ff9f0a' : '#ff453a';
           if (wd) wd.textContent = weeklyTasks.trend > 0 ? '↑ improving' : weeklyTasks.trend < 0 ? '↓ declining' : '→ stable';
         } else { wa.textContent = '—'; if (wd) wd.textContent = 'calculating...'; }
       }
@@ -3014,7 +3233,7 @@
             if (lwEl) lwEl.textContent = lw.total > 0 ? lw.score + '%' : '—';
             if (dtEl && tw.total > 0 && lw.total > 0) { const delta = tw.score - lw.score; dtEl.textContent = (delta > 0 ? '+' : '') + delta + '%'; dtEl.style.color = delta >= 0 ? 'var(--accent4)' : 'var(--accent3)'; } else if (dtEl) { dtEl.textContent = '—'; dtEl.style.color = 'var(--text-3)'; }
             if (twEl) twEl.style.color = tw.score === 0 && tw.total > 0 ? 'var(--accent4)' : tw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
-            if (lwEl) lwEl.style.color =lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
+            if (lwEl) lwEl.style.color = lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
             renderKPIs(); return;
           }
         }
@@ -3052,7 +3271,7 @@
           dtEl.style.color = delta >= 0 ? 'var(--accent4)' : 'var(--accent3)';
         } else if (dtEl) { dtEl.textContent = '—'; dtEl.style.color = 'var(--text-3)'; }
         if (twEl) twEl.style.color = tw.score === 0 && tw.total > 0 ? 'var(--accent4)' : tw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
-        if (lwEl) lwEl.style.color =lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
+        if (lwEl) lwEl.style.color = lw.score === 0 && lw.total > 0 ? 'var(--accent4)' : lw.score > -30 ? 'var(--accent5)' : 'var(--accent3)';
         try { sessionStorage.setItem('clap_wsc2_' + APP.clientId, JSON.stringify({ ts: Date.now(), wsc: APP._weeklyScoreCache, streak: APP._streak, accIndex: APP._accIndex, tw, lw })); } catch (ex) { }
         renderKPIs();
       } catch (e) { console.error('loadWeeklyScoreCache:', e); }
@@ -3388,14 +3607,14 @@
         const p = $id('pcRequestsPanel'); if (p) p.remove();
         toast('Task marked done!', 'success');
         // Refresh today tasks
-        const idx=APP.todayTasks.findIndex(t=>t.id===taskId);
-        if(idx>=0){APP.todayTasks[idx].status='done';APP.todayTasks[idx].doneBy=doneBy;APP.todayTasks[idx].actualTime=actualTime;}
-        const gi=(APP.importedTaskGroups||[]).findIndex(t=>t.id===taskId);
-        if(gi>=0){APP.importedTaskGroups[gi].status='done';APP.importedTaskGroups[gi].doneBy=doneBy;}
-        cacheClear('week:'+APP.clientId);
-        IDB.del('clap_tasks_'+APP.clientId);
-        renderTaskList();renderKPIs();renderActivityFeed();
-        if(typeof renderTodayTasksTable==='function')renderTodayTasksTable();
+        const idx = APP.todayTasks.findIndex(t => t.id === taskId);
+        if (idx >= 0) { APP.todayTasks[idx].status = 'done'; APP.todayTasks[idx].doneBy = doneBy; APP.todayTasks[idx].actualTime = actualTime; }
+        const gi = (APP.importedTaskGroups || []).findIndex(t => t.id === taskId);
+        if (gi >= 0) { APP.importedTaskGroups[gi].status = 'done'; APP.importedTaskGroups[gi].doneBy = doneBy; }
+        cacheClear('week:' + APP.clientId);
+        IDB.del('clap_tasks_' + APP.clientId);
+        renderTaskList(); renderKPIs(); renderActivityFeed();
+        if (typeof renderTodayTasksTable === 'function') renderTodayTasksTable();
       } catch (e) { toast('Failed: ' + e.message, 'error'); }
     }
     async function dismissRequest(reqId) {
@@ -3553,7 +3772,7 @@
     function renderLeaderboard() {
       const empMap = {}; APP.todayTasks.forEach(t => { if (!t.doerId) return; if (!empMap[t.doerId]) empMap[t.doerId] = { name: t.doerName || t.doerId, total: 0, done: 0 }; empMap[t.doerId].total++; if (t.status === 'done') empMap[t.doerId].done++; });
       const sorted = Object.values(empMap).map(e => ({ ...e, score: e.total > 0 ? Math.round(-((e.total - e.done) / e.total) * 100) : 0 })).sort((a, b) => b.score - a.score).slice(0, 5);
-      $id('leaderboard').innerHTML = sorted.map((e, i) => `<div class="leader-item"><div class="leader-rank rank-${i < 3 ? i + 1 : 'other'}">${i + 1}</div><div style="flex:1"><div style="font-size:0.85rem;font-weight:600;color:var(--text-1)">${e.name}</div><div style="font-size:0.72rem;color:var(--text-3)">${e.done}/${e.total}</div></div><div style="font-weight:800;font-size:0.9rem;color:${e.score === 0 ? 'var(--accent4)' :  e.score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${e.score}%</div></div>`).join('') || '<p style="color:var(--text-3);font-size:0.83rem">No data yet</p>';
+      $id('leaderboard').innerHTML = sorted.map((e, i) => `<div class="leader-item"><div class="leader-rank rank-${i < 3 ? i + 1 : 'other'}">${i + 1}</div><div style="flex:1"><div style="font-size:0.85rem;font-weight:600;color:var(--text-1)">${e.name}</div><div style="font-size:0.72rem;color:var(--text-3)">${e.done}/${e.total}</div></div><div style="font-weight:800;font-size:0.9rem;color:${e.score === 0 ? 'var(--accent4)' : e.score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${e.score}%</div></div>`).join('') || '<p style="color:var(--text-3);font-size:0.83rem">No data yet</p>';
     }
 
     // ═══════════════════════════════════════
@@ -3914,7 +4133,7 @@
       const statusFilt = ($id('taskStatusFilter') && $id('taskStatusFilter').value) || '';
       const sortBy = ($id('taskSortBy') && $id('taskSortBy').value) || 'name';
       // Task List always shows Templates only — Tasks sheet instances are generated/edited/deleted through the template
-      let rows = [...APP.templates.map(t => ({ ...t, _imported: false }))]; 
+      let rows = [...APP.templates.map(t => ({ ...t, _imported: false }))];
       if (search) rows = rows.filter(t => String(t.name || '').toLowerCase().includes(search) || String(t.doerName || '').toLowerCase().includes(search));
       if (dept) rows = rows.filter(t => t.dept === dept);
       if (doer) rows = rows.filter(t => t.doerName === doer);
@@ -3937,9 +4156,11 @@
         return 0;
       });
       const FREQ = { D: 'Daily', W: 'Weekly', M: 'Monthly', Q: 'Quarterly', Y: 'Yearly' };
-      APP._currentTabRows = { tab: 'list', rows: rows.map(function (t) {
-        return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Frequency': FREQ[t.freq] || t.freq, 'Date': t.plannedDate || t.firstDate || '', 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Status': t.isActive !== false ? 'Active' : 'Archived' };
-      }) };
+      APP._currentTabRows = {
+        tab: 'list', rows: rows.map(function (t) {
+          return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Frequency': FREQ[t.freq] || t.freq, 'Date': t.plannedDate || t.firstDate || '', 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Status': t.isActive !== false ? 'Active' : 'Archived' };
+        })
+      };
       $id('tasksTbody').innerHTML = rows.map(function (t) {
         const editBtn = t._imported
           ? '<button class="btn btn-ghost btn-xs taskEditImport" data-tid="' + t.id + '" data-freq="' + t.freq + '">Edit</button>'
@@ -4041,24 +4262,26 @@
         return 0;
       });
       const canDone = APP.role === 'admin' || APP.role === 'pc';
-      APP._currentTabRows = { tab: 'today', rows: tasks.map(function (t) {
-        return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Freq': t.freq || 'D', 'Date': t.plannedDate, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Status': t.status === 'done' ? 'Done' : 'Pending', 'Done By': t.doneBy || '' };
-      }) };
+      APP._currentTabRows = {
+        tab: 'today', rows: tasks.map(function (t) {
+          return { 'Task Name': t.name, 'Department': t.dept, 'Assigned To': t.doerName, 'Freq': t.freq || 'D', 'Date': t.plannedDate, 'Time': t.plannedTime, 'Priority': t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium', 'Status': t.status === 'done' ? 'Done' : 'Pending', 'Done By': t.doneBy || '' };
+        })
+      };
       if (!$id('todayTasksTbody')) return;
       $id('todayTasksTbody').innerHTML = tasks.map(function (t) {
         const _saving = !!(APP._saving && APP._saving[t.id]);
         const statusBadge = _saving
           ? '<span class="badge badge-orange"><span class="clap-spin"></span>Saving…</span>'
           : t.status === 'done'
-          ? '<span class="badge badge-green">✓ Done</span>' + (isLate(t) ? '&nbsp;<span class="late-badge">LATE</span>' : '')
-          : '<span class="badge badge-red">Pending</span>' + _waBadge(t.id);
+            ? '<span class="badge badge-green">✓ Done</span>' + (isLate(t) ? '&nbsp;<span class="late-badge">LATE</span>' : '')
+            : '<span class="badge badge-red">Pending</span>' + _waBadge(t.id);
         const doneAction = _saving
           ? '<button class="btn btn-ghost btn-sm btn-saving" disabled style="white-space:nowrap;padding:6px 12px"><span class="clap-spin"></span>Saving…</button>'
           : canDone && t.status !== 'done'
-          ? '<button class="btn btn-success btn-sm taskQMDone" data-tid="' + t.id + '" style="white-space:nowrap;padding:6px 12px">✓ Done</button>'
-          : canDone && t.status === 'done'
-            ? '<button class="btn btn-ghost btn-sm taskUndoBtn" data-tid="' + t.id + '" style="white-space:nowrap;padding:6px 12px">↩ Undo</button>'
-            : '';
+            ? '<button class="btn btn-success btn-sm taskQMDone" data-tid="' + t.id + '" style="white-space:nowrap;padding:6px 12px">✓ Done</button>'
+            : canDone && t.status === 'done'
+              ? '<button class="btn btn-ghost btn-sm taskUndoBtn" data-tid="' + t.id + '" style="white-space:nowrap;padding:6px 12px">↩ Undo</button>'
+              : '';
         const isOverdue = t.plannedDate && t.plannedDate < today() && t.status === 'pending';
         const dateCell = t.plannedDate ? fmtDate(t.plannedDate) + (isOverdue ? ' <span class="badge badge-orange" style="font-size:0.65rem;padding:1px 5px">Overdue</span>' : '') : '—';
         return '<tr id="trow-' + t.id + '">'
@@ -4360,7 +4583,7 @@
       XLSX.writeFile(wb, 'Checklist_Task_Import_Template.xlsx');
     }
     function parseTaskCSV(text) { parseTaskRows(text.trim().split('\n').map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')))); }
-        function parseTaskRows(rows) {
+    function parseTaskRows(rows) {
       if (rows.length < 2) { toast('File has no data rows below the header', 'error'); return; }
       const headers = rows[0].map(h => (h || '').toLowerCase().replace(/[\s_]+/g, ''));
       const getCol = aliases => { for (const a of aliases) { const i = headers.indexOf(a); if (i > -1) return i; } return -1; };
@@ -4577,7 +4800,7 @@
         if (dept) tasks = tasks.filter(t => t.dept === dept);
         if (freq) tasks = tasks.filter(t => t.freq === freq);
         if (status === 'awaiting') tasks = tasks.filter(t => t.status !== 'done' && _pendingReqFor(t.id));
-      else if (status) tasks = tasks.filter(t => status === 'done' ? t.status === 'done' : t.status !== 'done');
+        else if (status) tasks = tasks.filter(t => status === 'done' ? t.status === 'done' : t.status !== 'done');
 
         if (tasks.length === 0) { toast('No tasks match these filters — nothing to print', 'error'); return; }
         // Build print content
@@ -4670,7 +4893,7 @@
         const score = calcScore(ts).score;
         const _wpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
         const _wcard = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
-        $id('reportKPIs').innerHTML = _wcard(tot, 'Total', 'var(--accent)') + _wcard(dn, 'Completed', 'var(--accent4)') + _wcard(dn - dot, 'Delayed', 'var(--accent5)') + _wcard(tot - dn, 'Missed', 'var(--accent3)') +  _wcard(score === null ? '—' : score + '%','Score', score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(dn, tot) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(dot, tot) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(tot - dn, tot) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(tot - dot, tot) + '%', '% Not Done On Time', 'var(--accent5)');
+        $id('reportKPIs').innerHTML = _wcard(tot, 'Total', 'var(--accent)') + _wcard(dn, 'Completed', 'var(--accent4)') + _wcard(dn - dot, 'Delayed', 'var(--accent5)') + _wcard(tot - dn, 'Missed', 'var(--accent3)') + _wcard(score === null ? '—' : score + '%', 'Score', score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(dn, tot) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(dot, tot) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(tot - dn, tot) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(tot - dot, tot) + '%', '% Not Done On Time', 'var(--accent5)');
         $id('reportTable').innerHTML = '<div class="card"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1)">' + escHtml(label) + '</h3><span style="font-size:0.78rem;color:var(--text-3)">' + fmtDate(ds) + ' – ' + fmtDate(de) + '</span></div>';
         // Auto-show the employee breakdown — no extra click needed for a filtered single-period view
         await loadWeekEmpBreakdown(ds, de, label);
@@ -4724,7 +4947,7 @@
       const _wpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
       const _wcard = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
       const kpisHTML = _wcard(L.total, 'This Week', 'var(--accent)') + _wcard(L.done, 'Completed', 'var(--accent4)') + _wcard(L.done - (L.doneOT || 0), 'Delayed', 'var(--accent5)') + _wcard(L.total - L.done, 'Missed', 'var(--accent3)') + _wcard(L.score === null ? '—' : L.score + '%', 'Score', L.score === 0 ? 'var(--accent4)' : L.score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(L.done, L.total) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(L.doneOT || 0, L.total) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(L.total - L.done, L.total) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(L.total - (L.doneOT || 0), L.total) + '%', '% Not Done On Time', 'var(--accent5)');
-      var rows = weekData.map(function (w) {var sc = w.score === 0 ? 'badge-green' : w.score > -30 ? 'badge-gold' : 'badge-red'; return '<tr style="cursor:pointer" onclick="loadWeekEmpBreakdown(\'' + w.ds + '\',\'' + w.de + '\',\'' + escHtml(w.week) + '\')" title="Click for employee breakdown"><td class="td-name" style="color:var(--accent)">' + escHtml(w.week) + '</td><td style="color:var(--text-2)">' + w.dr + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + sc + '">' + (w.score === null ? '—' : w.score + '%') + '</span></td><td style="color:var(--text-3);font-size:0.75rem">View breakdown →</td></tr>'; }).join('');
+      var rows = weekData.map(function (w) { var sc = w.score === 0 ? 'badge-green' : w.score > -30 ? 'badge-gold' : 'badge-red'; return '<tr style="cursor:pointer" onclick="loadWeekEmpBreakdown(\'' + w.ds + '\',\'' + w.de + '\',\'' + escHtml(w.week) + '\')" title="Click for employee breakdown"><td class="td-name" style="color:var(--accent)">' + escHtml(w.week) + '</td><td style="color:var(--text-2)">' + w.dr + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + sc + '">' + (w.score === null ? '—' : w.score + '%') + '</span></td><td style="color:var(--text-3);font-size:0.75rem">View breakdown →</td></tr>'; }).join('');
       const tableHTML = '<div class="card" style="margin-top:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1)">Weekly Summary</h3><span style="font-size:0.78rem;color:var(--text-3)">Click any row for employee breakdown</span></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Date Range</th><th>Total</th><th>Done</th><th>Missed</th><th>Score</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
       $id('reportKPIs').innerHTML = kpisHTML;
       $id('reportTable').innerHTML = tableHTML;
@@ -4754,7 +4977,7 @@
           // Split score: not-done part / delay part (weighted, same formula as calcScore)
           let _W = 0, _nd = 0, _dl = 0; (e._tasks || []).forEach(function (t) { const w = taskWeight(t); _W += w; if (t.status !== 'done') _nd += w; else if (isLate(t)) _dl += w * LATE_FACTOR; });
           const ndP = _W > 0 ? Math.round(_nd / _W * 100) : 0, dlP = _W > 0 ? Math.round(_dl / _W * 100) : 0;
-         const scb = sc === 0 ? 'badge-green' : sc > -30 ? 'badge-gold' : 'badge-red';
+          const scb = sc === 0 ? 'badge-green' : sc > -30 ? 'badge-gold' : 'badge-red';
           return '<tr><td class="td-name">' + escHtml(e.name) + '</td><td style="font-size:0.82rem;color:var(--text-2)">' + escHtml(e.dept) + '</td>'
             + '<td>' + e.total + '</td><td style="color:var(--accent4);font-weight:700">' + e.done + '</td>'
             + '<td style="color:var(--accent4)">' + (e.done - e.late) + '</td>'
@@ -4845,7 +5068,7 @@
           const latePct = pct(e.doneLate, e.total);
           const notDonePct = pct(e.notDone, e.total);
           const score = calcScore(e._tasks || []).score;
-         const sc = score === 0 ? 'badge-green' : score > -30 ? 'badge-gold' : 'badge-red';
+          const sc = score === 0 ? 'badge-green' : score > -30 ? 'badge-gold' : 'badge-red';
           return '<tr style="cursor:pointer" onclick="loadEmpDrillDown(\'' + e.id + '\',\'' + escHtml(e.name) + '\',\'' + ds + '\',\'' + de + '\')">'
             + '<td class="td-name">' + escHtml(e.name) + '<div style="font-size:0.7rem;color:var(--accent)">View details →</div></td>'
             + '<td style="font-size:0.82rem;color:var(--text-2)">' + escHtml(e.dept) + '</td>'
@@ -4906,7 +5129,7 @@
           const late = isLate(t) ? '<span class="late-badge">LATE</span>' : '—';
           const statusBadge = t.status === 'done' ? '<span class="badge badge-green">✓ Done</span>'
             : t.status === 'missed' ? '<span class="badge badge-red">Missed</span>'
-            : '<span class="badge badge-gray">Pending</span>';
+              : '<span class="badge badge-gray">Pending</span>';
           return '<tr>'
             + '<td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(t.plannedDate) + '</td>'
             + '<td class="td-name">' + escHtml(t.name) + '</td>'
@@ -5060,8 +5283,8 @@
         const update = {};
         update[weekKey] = { text: value, by: APP.user && (APP.user.name || APP.user.adminName) || 'Unknown', at: new Date().toISOString() };
         await db.doc('clients/' + APP.clientId + '/settings/weeklyPromises').set(update, { merge: true });
-      } catch (e) { 
-        console.error('Promise save error:', e); 
+      } catch (e) {
+        console.error('Promise save error:', e);
       }
     }
 
@@ -5154,7 +5377,7 @@
       <div class="table-wrap" style="margin-bottom:20px">
         <table>
           <thead><tr><th>Week Starting</th><th>Total</th><th>Done</th><th>Missed</th><th>Score</th><th>Progress</th></tr></thead>
-          <tbody>${weeks.map(function (w) { const s = calcScore(w._tasks).score; const pct = w.total > 0 ? Math.round((w.done / w.total) * 100) : 0; return '<tr><td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(w.week) + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + ( s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red') + '">' + s + '%</span></td><td style="min-width:120px"><div class="prog-bar"><div class="prog-bar-fill" style="width:' + pct + '%"></div></div></td></tr>'; }).join('')}</tbody>
+          <tbody>${weeks.map(function (w) { const s = calcScore(w._tasks).score; const pct = w.total > 0 ? Math.round((w.done / w.total) * 100) : 0; return '<tr><td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(w.week) + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + (s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red') + '">' + s + '%</span></td><td style="min-width:120px"><div class="prog-bar"><div class="prog-bar-fill" style="width:' + pct + '%"></div></div></td></tr>'; }).join('')}</tbody>
         </table>
       </div>`: ''}
       <h4 style="font-size:0.88rem;font-weight:700;color:var(--text-1);margin-bottom:10px">All Tasks (${total})</h4>
@@ -5176,7 +5399,7 @@
         const _dvals = Object.values(byDept); const _dt = _dvals.reduce((s, v) => s + v.total, 0); const _dd = _dvals.reduce((s, v) => s + v.done, 0); const _ddot = _dvals.reduce((s, v) => s + v.doneOT, 0);
         const _dpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0; const _dc = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
         $id('reportKPIs').innerHTML = _dc(_dpct(_dd, _dt) + '%', '% Done', 'var(--accent4)') + _dc(_dpct(_ddot, _dt) + '%', '% Done On Time', 'var(--accent2)') + _dc(_dpct(_dt - _dd, _dt) + '%', '% Not Done', 'var(--accent3)') + _dc(_dpct(_dt - _ddot, _dt) + '%', '% Not Done On Time', 'var(--accent5)');
-        $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:16px">Department Performance (This Week)</h3><div class="table-wrap"><table><thead><tr><th>Department</th><th>Total</th><th>Done</th><th>Score</th><th>Bar</th></tr></thead><tbody>${Object.entries(byDept).map(([d, v]) => { const s = calcScore(v._tasks).score; const pct = v.total > 0 ? Math.round((v.done / v.total) * 100) : 0; return `<tr><td class="td-name">${d}</td><td>${v.total}</td><td style="color:var(--accent4)">${v.done}</td><td><span class="badge ${ s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red'}">${s}%</span></td><td style="min-width:140px"><div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div></td></tr>`; }).join('')}</tbody></table></div></div>`;
+        $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:16px">Department Performance (This Week)</h3><div class="table-wrap"><table><thead><tr><th>Department</th><th>Total</th><th>Done</th><th>Score</th><th>Bar</th></tr></thead><tbody>${Object.entries(byDept).map(([d, v]) => { const s = calcScore(v._tasks).score; const pct = v.total > 0 ? Math.round((v.done / v.total) * 100) : 0; return `<tr><td class="td-name">${d}</td><td>${v.total}</td><td style="color:var(--accent4)">${v.done}</td><td><span class="badge ${s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red'}">${s}%</span></td><td style="min-width:140px"><div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div></td></tr>`; }).join('')}</tbody></table></div></div>`;
       } catch (e) { $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><p style="color:var(--text-3)">Error: ${e.message}</p></div>`; }
     }
 
@@ -5221,7 +5444,7 @@
         const aP7 = p7.length ? Math.round(p7.reduce((a, b) => a + b, 0) / p7.length) : 0;
         const tDiff = l7.length && p7.length ? a7 - aP7 : 0;
         const tLabel = tDiff > 2 ? 'Improving' : tDiff < -2 ? 'Declining' : 'Stable';
-        let streak = 0; for (let i = scores.length - 1; i >= 0; i--) {if (scores[i] === 0) streak++; else if (scores[i] !== null) break; }
+        let streak = 0; for (let i = scores.length - 1; i >= 0; i--) { if (scores[i] === 0) streak++; else if (scores[i] !== null) break; }
         const vv = vols.filter(v => v !== null); const avgVol = vv.length ? Math.round(vv.reduce((a, b) => a + b, 0) / vv.length) : 0;
         $id('reportKPIs').innerHTML = '<div class="kpi-grid">' +
           _sc(avgScore + '%', '30-Day Avg Score', avgScore === 0 ? 'var(--accent4)' : avgScore > -20 ? 'var(--accent5)' : 'var(--accent3)') +
@@ -5249,31 +5472,31 @@
     }
 
     function switchReportTab(tab, el) { APP.reportTab = tab; document.querySelectorAll('#page-reports .inner-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); loadReports(); }
-    function exportReportExcel() { 
+    function exportReportExcel() {
       const rows = [
         ['C.L.A.P Report — Task Summary'],
         ['Generated on: ' + new Date().toLocaleDateString('en-IN')],
         [],
         ['Task Name', 'Assignee', 'Department', 'Frequency', 'Priority', 'Status', 'Scheduled Time', 'Actual Time']
-      ]; 
-      
+      ];
+
       APP.todayTasks.forEach(t => {
         rows.push([
-          t.name || '', 
-          t.doerName || '', 
-          t.dept || '', 
-          t.freq || 'D', 
+          t.name || '',
+          t.doerName || '',
+          t.dept || '',
+          t.freq || 'D',
           t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium',
-          t.status || '', 
-          t.plannedTime || '', 
+          t.status || '',
+          t.plannedTime || '',
           t.actualTime || '—'
         ]);
-      }); 
+      });
 
-      const wb = XLSX.utils.book_new(); 
-      const ws = XLSX.utils.aoa_to_sheet(rows); 
-      XLSX.utils.book_append_sheet(wb, ws, 'Report'); 
-      XLSX.writeFile(wb, `Checklist_Report_${today()}.xlsx`); 
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'Report');
+      XLSX.writeFile(wb, `Checklist_Report_${today()}.xlsx`);
     }
 
     function exportReportPDF() {
@@ -5284,13 +5507,13 @@
 
       APP.todayTasks.forEach(t => {
         rows.push([
-          t.name || '', 
-          t.doerName || '', 
-          t.dept || '', 
-          t.freq || 'D', 
+          t.name || '',
+          t.doerName || '',
+          t.dept || '',
+          t.freq || 'D',
           t.priority === 'H' ? 'High' : t.priority === 'L' ? 'Low' : 'Medium',
-          t.status || '', 
-          t.plannedTime || '', 
+          t.status || '',
+          t.plannedTime || '',
           t.actualTime || '—'
         ]);
       });
@@ -5301,11 +5524,11 @@
 
       const container = document.createElement('div');
       container.style.cssText = 'padding: 24px; font-family: Inter, sans-serif; color: #111; background: #fff; width: 1000px;';
-      
+
       let html = `
         <div style="border-bottom: 2px solid #1a4a6e; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <h2 style="color: #1a4a6e; margin: 0; font-size: 20px;">C.L.A.P Report — Task Summary</h2>
+            <h2 style="color: #1a4a6e; margin: 0; font-size: 20px;">Checklist Report — Task Summary</h2>
             <p style="margin: 4px 0 0; color: #555; font-size: 12px;">Generated on: ${new Date().toLocaleDateString('en-IN')}</p>
           </div>
           <div style="font-size: 12px; font-weight: bold; color: #1a4a6e;">Vivek Industries</div>
@@ -5329,11 +5552,11 @@
       container.innerHTML = html;
 
       const opt = {
-        margin:       10,
-        filename:     'Checklist_Report_' + today() + '.pdf',
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, logging: false },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        margin: 10,
+        filename: 'Checklist_Report_' + today() + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
 
       html2pdf().from(container).set(opt).save().then(() => {
@@ -5349,7 +5572,7 @@
       try {
         const promisesDoc = await db.doc('clients/' + APP.clientId + '/settings/weeklyPromises').get();
         const promises_data = promisesDoc.exists ? promisesDoc.data() : {};
-        
+
         const lastMon = new Date(tw_ds); lastMon.setDate(lastMon.getDate() - 7);
         const lastSun = new Date(lastMon); lastSun.setDate(lastMon.getDate() + 6);
         const lw_ds = _ymdLocal(lastMon);
@@ -5375,9 +5598,9 @@
             if (!byEmp[t.doerId]) byEmp[t.doerId] = { lw: { total: 0, done: 0, doneOT: 0, _tasks: [] }, tw: { total: 0, done: 0 } };
             byEmp[t.doerId][week].total++;
             if (week === 'lw') byEmp[t.doerId][week]._tasks.push(t);
-            if (t.status === 'done') { 
-              byEmp[t.doerId][week].done++; 
-              if (week === 'lw' && !isLate(t)) byEmp[t.doerId][week].doneOT++; 
+            if (t.status === 'done') {
+              byEmp[t.doerId][week].done++;
+              if (week === 'lw' && !isLate(t)) byEmp[t.doerId][week].doneOT++;
             }
           });
         };
@@ -5391,16 +5614,16 @@
           ['Week Starting: ' + tw_ds],
           [],
           [
-            'Employee', 
-            'Dept', 
-            'Last Week Promise', 
-            'Last Week Actual Score', 
-            'Tasks Done/Total', 
-            'Last Wk % Done', 
-            'Last Wk % Done OT', 
-            'Last Wk % Not Done', 
-            'Last Wk % Not Done OT', 
-            'This Week Promise', 
+            'Employee',
+            'Dept',
+            'Last Week Promise',
+            'Last Week Actual Score',
+            'Tasks Done/Total',
+            'Last Wk % Done',
+            'Last Wk % Done OT',
+            'Last Wk % Not Done',
+            'Last Wk % Not Done OT',
+            'This Week Promise',
             'This Week Progress'
           ]
         ];
@@ -5468,9 +5691,9 @@
             if (!byEmp[t.doerId]) byEmp[t.doerId] = { lw: { total: 0, done: 0, doneOT: 0, _tasks: [] }, tw: { total: 0, done: 0 } };
             byEmp[t.doerId][week].total++;
             if (week === 'lw') byEmp[t.doerId][week]._tasks.push(t);
-            if (t.status === 'done') { 
-              byEmp[t.doerId][week].done++; 
-              if (week === 'lw' && !isLate(t)) byEmp[t.doerId][week].doneOT++; 
+            if (t.status === 'done') {
+              byEmp[t.doerId][week].done++;
+              if (week === 'lw' && !isLate(t)) byEmp[t.doerId][week].doneOT++;
             }
           });
         };
@@ -5480,7 +5703,7 @@
         const container = document.createElement('div');
         // Expanded width (1260px) with 7px ultra-compact sizing to guarantee zero overlapping
         container.style.cssText = 'padding: 8px; font-family: Inter, sans-serif; color: #111; background: #fff; width: 1260px; box-sizing: border-box;';
-        
+
         let html = `
           <div style="border-bottom: 2px solid #1a4a6e; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
             <div>
@@ -5509,13 +5732,13 @@
             </thead>
             <tbody>
               ${empList.map((e, idx) => {
-                const key_lw = lw_ds + '_' + e.id;
-                const stats = byEmp[e.id] || { lw: { total: 0, done: 0, doneOT: 0, _tasks: [] }, tw: { total: 0, done: 0 } };
-                const lwScore = stats.lw.total > 0 ? calcScore(stats.lw._tasks).score : null;
-                const lwBadge = lwScore === null ? '—' : lwScore + '%';
-                const twProg = stats.tw.total > 0 ? `${stats.tw.done}/${stats.tw.total} (${_mpct(stats.tw.done, stats.tw.total)}%)` : '0/0 (0%)';
-                
-                return `
+          const key_lw = lw_ds + '_' + e.id;
+          const stats = byEmp[e.id] || { lw: { total: 0, done: 0, doneOT: 0, _tasks: [] }, tw: { total: 0, done: 0 } };
+          const lwScore = stats.lw.total > 0 ? calcScore(stats.lw._tasks).score : null;
+          const lwBadge = lwScore === null ? '—' : lwScore + '%';
+          const twProg = stats.tw.total > 0 ? `${stats.tw.done}/${stats.tw.total} (${_mpct(stats.tw.done, stats.tw.total)}%)` : '0/0 (0%)';
+
+          return `
                   <tr style="background: ${idx % 2 === 0 ? '#f9f9f9' : '#fff'};">
                     <td style="padding: 3px 2px; border: 1px solid #ddd; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(e.name)}</td>
                     <td style="padding: 3px 2px; border: 1px solid #ddd; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(e.dept || '—')}</td>
@@ -5532,7 +5755,7 @@
                     <td style="padding: 3px 2px; border: 1px solid #ddd; overflow: hidden; text-overflow: ellipsis;">${twProg}</td>
                   </tr>
                 `;
-              }).join('')}
+        }).join('')}
             </tbody>
           </table>
         `;
@@ -5540,11 +5763,11 @@
         container.innerHTML = html;
 
         const opt = {
-          margin:       [4, 4, 4, 4],
-          filename:     'Monday_Meeting_Report_' + tw_ds + '.pdf',
-          image:        { type: 'jpeg', quality: 0.98 },
-          html2canvas:  { scale: 2, useCORS: true, logging: false },
-          jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+          margin: [4, 4, 4, 4],
+          filename: 'Monday_Meeting_Report_' + tw_ds + '.pdf',
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
         };
 
         html2pdf().from(container).set(opt).save().then(() => {
@@ -5714,7 +5937,7 @@
           html += '<strong>Key Insight:</strong><br>';
           if (score === 0 && total > 0) html += 'Perfect execution today. Maintain this standard.<br>';
           else if (score > -20) html += 'Strong performance. A few items left — quick follow-up needed.<br>';
-         else if (score > -50) html += 'Moderate day. ' + worstDept[0] + ' department needs closer monitoring.<br>';
+          else if (score > -50) html += 'Moderate day. ' + worstDept[0] + ' department needs closer monitoring.<br>';
           else html += 'Significant gaps today. Immediate manager intervention recommended.<br>';
         } else if (type === 'meeting') {
           const dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -5783,7 +6006,7 @@
       try {
         const snap = await db.collection(`clients/${APP.clientId}/holidays`).orderBy('date').limit(200).get();
         APP.holidays = snap.docs.map(d => ({ id: d.id, ...d.data() }));
- 
+
         // If no holidays, preload 2026 + 2027
         if (APP.holidays.length === 0) {
           const all2026 = [...PRELOADED_HOLIDAYS_2026];
@@ -5883,34 +6106,34 @@
     // ═══════════════════════════════════════
     // LOGO UPLOAD — FIX #7
     // ═══════════════════════════════════════
-    function applyLogo(url){
-      if(!url)return;
-      const sidebarLogo=$id('sidebarLogo'),clapMark=$id('sbClapMark');
-      if(sidebarLogo){sidebarLogo.src=url;sidebarLogo.style.display='block';}
-      if(clapMark)clapMark.style.display='none';
-      const prev=$id('logoPreview');
-      if(prev){prev.src=url;prev.style.display='block';$id('logoPlaceholder').style.display='none';}
+    function applyLogo(url) {
+      if (!url) return;
+      const sidebarLogo = $id('sidebarLogo'), clapMark = $id('sbClapMark');
+      if (sidebarLogo) { sidebarLogo.src = url; sidebarLogo.style.display = 'block'; }
+      if (clapMark) clapMark.style.display = 'none';
+      const prev = $id('logoPreview');
+      if (prev) { prev.src = url; prev.style.display = 'block'; $id('logoPlaceholder').style.display = 'none'; }
     }
 
     const DEFAULT_COMPANY_LOGO = 'https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png';
 
-    async function loadCompanyLogo(){
+    async function loadCompanyLogo() {
       // Super Admin has no clientId — show the platform logo instead
-      if(APP.role==='superadmin'){
-        try{
-          let url=null;
-          try{url=sessionStorage.getItem('clap_platform_logo');}catch(ex){}
-          if(!url){
-            const r=await callCF('getPlatformLogo',{});
-            url=r&&r.logoUrl;
-            if(url){try{sessionStorage.setItem('clap_platform_logo',url);}catch(ex){}}
+      if (APP.role === 'superadmin') {
+        try {
+          let url = null;
+          try { url = sessionStorage.getItem('clap_platform_logo'); } catch (ex) { }
+          if (!url) {
+            const r = await callCF('getPlatformLogo', {});
+            url = r && r.logoUrl;
+            if (url) { try { sessionStorage.setItem('clap_platform_logo', url); } catch (ex) { } }
           }
           applyLogo(url || DEFAULT_COMPANY_LOGO);
-          if($id('saLogoUrl'))$id('saLogoUrl').value=url||'';
-        }catch(e){console.error('platform logo:',e);applyLogo(DEFAULT_COMPANY_LOGO);}
+          if ($id('saLogoUrl')) $id('saLogoUrl').value = url || '';
+        } catch (e) { console.error('platform logo:', e); applyLogo(DEFAULT_COMPANY_LOGO); }
         return;
       }
-      if(!APP.clientId){applyLogo(DEFAULT_COMPANY_LOGO);return;}
+      if (!APP.clientId) { applyLogo(DEFAULT_COMPANY_LOGO); return; }
       let logoUrl = (APP.settings && APP.settings.logoUrl) || null;
       if (!logoUrl) { try { logoUrl = sessionStorage.getItem('clap_logo_' + APP.clientId) || null; } catch (ex) { } }
       if (!logoUrl) {
@@ -5920,7 +6143,7 @@
           if (logoUrl) { try { sessionStorage.setItem('clap_logo_' + APP.clientId, logoUrl); } catch (ex) { } }
         } catch (e) { }
       }
-        applyLogo(logoUrl || DEFAULT_COMPANY_LOGO);
+      applyLogo(logoUrl || DEFAULT_COMPANY_LOGO);
     }
 
     let logoFile = null;
@@ -5930,27 +6153,27 @@
       reader.onload = e => { $id('logoPreview').src = e.target.result; $id('logoPreview').style.display = 'block'; $id('logoPlaceholder').style.display = 'none'; };
       reader.readAsDataURL(file);
     }
-    async function saveLogo(){
-      if(!logoFile){toast('Please choose a logo file first','error');return;}
-      if(!/^image\//.test(logoFile.type)){toast('Please choose an image file','error');return;}
-      if(logoFile.size>2*1024*1024){toast('Logo must be under 2MB','error');return;}
-      try{
-        toast('Uploading logo...','info');
-        const base64=await new Promise((res,rej)=>{
-          const r=new FileReader();
-          r.onload=e=>res(e.target.result.split(',')[1]);
-          r.onerror=()=>rej(new Error('Could not read file'));
+    async function saveLogo() {
+      if (!logoFile) { toast('Please choose a logo file first', 'error'); return; }
+      if (!/^image\//.test(logoFile.type)) { toast('Please choose an image file', 'error'); return; }
+      if (logoFile.size > 2 * 1024 * 1024) { toast('Logo must be under 2MB', 'error'); return; }
+      try {
+        toast('Uploading logo...', 'info');
+        const base64 = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = e => res(e.target.result.split(',')[1]);
+          r.onerror = () => rej(new Error('Could not read file'));
           r.readAsDataURL(logoFile);
         });
-        const out=await callCF('saveClientLogo',{
-          clientId:APP.clientId, base64, mime:logoFile.type, name:logoFile.name
+        const out = await callCF('saveClientLogo', {
+          clientId: APP.clientId, base64, mime: logoFile.type, name: logoFile.name
         });
-        try{sessionStorage.setItem('clap_logo_'+APP.clientId,out.url);}catch(ex){}
-        if(APP.settings)APP.settings.logoUrl=out.url;
+        try { sessionStorage.setItem('clap_logo_' + APP.clientId, out.url); } catch (ex) { }
+        if (APP.settings) APP.settings.logoUrl = out.url;
         applyLogo(out.url);
-        logoFile=null;
-        toast('Logo saved!','success');
-      }catch(e){console.error(e);toast('Upload failed: '+e.message,'error');}
+        logoFile = null;
+        toast('Logo saved!', 'success');
+      } catch (e) { console.error(e); toast('Upload failed: ' + e.message, 'error'); }
     }
 
     function removeLogo() { $id('logoPreview').src = ''; $id('logoPreview').style.display = 'none'; $id('logoPlaceholder').style.display = 'block'; logoFile = null; }
@@ -6050,33 +6273,33 @@
       } catch (e) { toast('Failed: ' + e.message, 'error'); }
     }
     async function saveSACreds() { try { await callCF('updateSuperAdmin', { email: $id('saEmail').value, password: $id('saPass').value || undefined }); toast('SA credentials updated!', 'success'); } catch (e) { toast('Failed', 'error'); } }
-    function switchSettingsTab(tab, el) { if (tab === 'whatsapp' && APP.role !== 'admin') return; ['company', 'logo', 'email', 'whatsapp', 'sacreds'].forEach(t => { const e = $id('settings-' + t); if (e) e.style.display = t === tab ? 'block' : 'none'; }); document.querySelectorAll('#page-settings .inner-tab').forEach(t => t.classList.remove('active')); if (el) el.classList.add('active'); if (tab === 'company') loadSettings(); if (tab === 'logo') loadSettings(); if (tab === 'whatsapp') loadWhatsappSettings(); if (tab === 'sacreds') loadSACreds(); }
-    
-    async function loadSACreds(){
-      try{const r=await callCF('getSuperAdmin',{});$id('saEmail').value=r.email||'';$id('saPass').value='';}catch(e){}
-      try{
-        const l=await callCF('getPlatformLogo',{});
-        if($id('saLogoUrl'))$id('saLogoUrl').value=l.logoUrl||'';
+    function switchSettingsTab(tab, el) { if (tab === 'whatsapp' && APP.role !== 'admin') return;['company', 'logo', 'email', 'whatsapp', 'sacreds'].forEach(t => { const e = $id('settings-' + t); if (e) e.style.display = t === tab ? 'block' : 'none'; }); document.querySelectorAll('#page-settings .inner-tab').forEach(t => t.classList.remove('active')); if (el) el.classList.add('active'); if (tab === 'company') loadSettings(); if (tab === 'logo') loadSettings(); if (tab === 'whatsapp') loadWhatsappSettings(); if (tab === 'sacreds') loadSACreds(); }
+
+    async function loadSACreds() {
+      try { const r = await callCF('getSuperAdmin', {}); $id('saEmail').value = r.email || ''; $id('saPass').value = ''; } catch (e) { }
+      try {
+        const l = await callCF('getPlatformLogo', {});
+        if ($id('saLogoUrl')) $id('saLogoUrl').value = l.logoUrl || '';
         previewSALogo();
-      }catch(e){}
+      } catch (e) { }
     }
-    function previewSALogo(){
-      const url=$id('saLogoUrl')?$id('saLogoUrl').value.trim():'';
-      const img=$id('saLogoPreview');
-      if(img)img.src=url||'';
+    function previewSALogo() {
+      const url = $id('saLogoUrl') ? $id('saLogoUrl').value.trim() : '';
+      const img = $id('saLogoPreview');
+      if (img) img.src = url || '';
     }
-    async function savePlatformLogo(){
-      const url=$id('saLogoUrl').value.trim();
-      try{
-        const r=await callCF('setPlatformLogo',{logoUrl:url});
-        try{sessionStorage.setItem('clap_platform_logo',r.logoUrl);}catch(ex){}
+    async function savePlatformLogo() {
+      const url = $id('saLogoUrl').value.trim();
+      try {
+        const r = await callCF('setPlatformLogo', { logoUrl: url });
+        try { sessionStorage.setItem('clap_platform_logo', r.logoUrl); } catch (ex) { }
         applyLogo(r.logoUrl);
-        $id('saLogoUrl').value=r.logoUrl;previewSALogo();
-        toast('Platform logo updated!','success');
-      }catch(e){toast('Failed: '+e.message,'error');}
+        $id('saLogoUrl').value = r.logoUrl; previewSALogo();
+        toast('Platform logo updated!', 'success');
+      } catch (e) { toast('Failed: ' + e.message, 'error'); }
     }
-    async function resetPlatformLogo(){
-      $id('saLogoUrl').value='';
+    async function resetPlatformLogo() {
+      $id('saLogoUrl').value = '';
       await savePlatformLogo();
     }
 
@@ -6179,7 +6402,7 @@
       }
       if (n > 0) await batch.commit().catch(function (e) { toast('Save failed — please retry', 'error'); console.error(e); });
     }
-    
+
     // Ask which employee to assign to — returns employee object or null
     function pickBulkDoer(rows) {
       return new Promise(function (resolve) {
@@ -6556,7 +6779,7 @@
         $id('tdAttachments').innerHTML = atts.map(a => '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(15,23,42,0.05)"><span style="font-size:0.8rem;color:var(--accent)"></span><a href="' + a.url + '" target="_blank" style="font-size:0.8rem;color:var(--text-2);text-decoration:none;flex:1">' + escHtml(a.name) + '</a></div>').join('') || '<p style="font-size:0.78rem;color:var(--text-3)">No attachments</p>';
       } catch (e) { console.error('loadAttachments:', e); $id('tdAttachments').innerHTML = '<p style="font-size:0.78rem;color:var(--accent3)">Could not load attachments: ' + escHtml(e.message) + '</p>'; }
     }
-    
+
     async function uploadTaskAttachment(file) {
       if (!file || !currentTaskDetail) return;
       if (file.size > 5 * 1024 * 1024) { toast('File must be under 5MB', 'error'); return; }
@@ -7254,8 +7477,8 @@
         let fired = [];
         rules.forEach(r => {
           let trigger = false;
-         // score_below: fires when today's score (0% = all done, negative = missed) is at or below -threshold
-           if (r.trigger === 'score_below') trigger = total > 0 && score <= -(r.threshold);
+          // score_below: fires when today's score (0% = all done, negative = missed) is at or below -threshold
+          if (r.trigger === 'score_below') trigger = total > 0 && score <= -(r.threshold);
           if (r.trigger === 'pending_count') trigger = pending >= r.threshold;
           if (r.trigger === 'dept_below') { trigger = Object.values(depts).some(d => d.t > 0 && (d.d / d.t * 100) < r.threshold); }
           if (trigger) {
