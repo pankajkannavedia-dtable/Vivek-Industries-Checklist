@@ -866,7 +866,7 @@
     padding: 8px;
     border-radius: 10px;
     transition: background 0.08s ease, transform 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
-    display: none;
+    display: inline-flex;
   }
 
   .hamburger:hover {
@@ -1347,6 +1347,7 @@
     color: var(--text-2);
     vertical-align: middle;
     border-right: 1px solid rgba(26, 74, 110, 0.06);
+    overflow-wrap: break-word;
   }
 
   /* Row spacing for Today's Tasks and All Pending — matches Task List's default compact row height */
@@ -4195,4 +4196,9 @@
     cursor: wait;
     pointer-events: none;
   }
+</style>
+<style>
+  /* Never split a single word across lines in badges, buttons, short cells */
+  .btn, button, [class*="badge"], [class*="pill"], [class*="chip"], [class*="tag"],
+  thead th { white-space: nowrap; }
 </style>

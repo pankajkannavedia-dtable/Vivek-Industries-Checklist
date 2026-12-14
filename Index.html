@@ -2303,7 +2303,21 @@
         btn.querySelector('svg').style.animation = '';
       }
     }
-    function toggleSidebar() { $id('sidebar').classList.toggle('mobile-open'); $id('sidebarOverlay').classList.toggle('show'); }
+    function applyDesktopSidebar(hidden) {
+      $id('sidebar').classList.toggle('closed', hidden);
+      $id('topbar').classList.toggle('expanded', hidden);
+      document.querySelector('.main').classList.toggle('expanded', hidden);
+    }
+    function toggleSidebar() {
+      if (window.innerWidth > 900) {
+        const hidden = !$id('sidebar').classList.contains('closed');
+        applyDesktopSidebar(hidden);
+        try { localStorage.setItem('sidebarHidden', hidden ? '1' : '0'); } catch (e) {}
+        return;
+      }
+      $id('sidebar').classList.toggle('mobile-open'); $id('sidebarOverlay').classList.toggle('show');
+    }
+    try { if (localStorage.getItem('sidebarHidden') === '1' && window.innerWidth > 900) applyDesktopSidebar(true); } catch (e) {}
     function closeSidebar() { $id('sidebar').classList.remove('mobile-open'); $id('sidebarOverlay').classList.remove('show'); }
 
     function switchTasksTab(tab, el) {
