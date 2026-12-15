@@ -4202,3 +4202,266 @@
   .btn, button, [class*="badge"], [class*="pill"], [class*="chip"], [class*="tag"],
   thead th { white-space: nowrap; }
 </style>
+<style>
+  /* No rounded corners anywhere */
+  :root { --radius: 0; --radius-sm: 0; --radius-xs: 0; }
+  *, *::before, *::after { border-radius: 0 !important; }
+
+  /* Sidebar brand: single, larger line */
+  .sb-brand-text .sb-company { font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+
+  /* Greeting lives in the top bar */
+  .topbar-greeting { display: flex; flex-direction: column; justify-content: center; margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(15, 23, 42, 0.12); min-width: 0; }
+  .topbar-greeting .dash-greeting-text { font-size: 1.1rem; font-weight: 800; line-height: 1.2; margin: 0; white-space: nowrap; }
+  .topbar-greeting .dash-greeting-date { font-size: 1.1rem; line-height: 1.2; margin: 0; white-space: nowrap; }
+  @media (max-width: 900px) { .topbar-greeting { display: none; } }
+
+  /* Dashboard: minimum 1.1rem text (At Risk sizes itself in JS) */
+  #page-dashboard :is(div, span, p, button, em, strong, a, label, td, th):not(.wow-score, .wow-score-sm, .wow-score-md, .wow-name, .pulse-val, .dash-info-btn, .task-check, .task-check *, #dashAtRisk, #dashAtRisk *, .skeleton) { font-size: 1.1rem !important; }
+</style>
+<style>
+  /* Tighter desktop gutters: reclaim edge/gap space */
+  @media (min-width: 901px) {
+    .sidebar { top: 6px; left: 6px; bottom: 6px; }
+    .topbar { top: 6px; left: 260px; right: 6px; }
+    .topbar.expanded { left: 6px; }
+    #topInsetMask { height: 6px; }
+    .main { margin-left: 260px; padding-top: 72px; }
+    .main.expanded { margin-left: 6px; }
+    .page { padding: 6px 6px 8px; }
+  }
+</style>
+<style>
+  /* Sidebar text: minimum 1.1rem */
+  .sidebar .nav-item, .sidebar .nav-item *:not(svg):not(svg *),
+  .sidebar .sb-signout, .sidebar .sb-uname { font-size: 1.1rem !important; }
+  .sidebar .sb-urole { font-size: 1rem !important; }
+  .sidebar .nav-item svg, .sidebar .sb-signout svg { width: 20px; height: 20px; }
+</style>
+<style>
+  /* Employees tools in the top bar */
+  .topbar-emp-tools { display: flex; align-items: center; gap: 8px; margin-right: 8px; }
+  .topbar-emp-tools .search-input { width: 230px; min-width: 0; margin: 0; padding: 7px 10px; }
+  .topbar-emp-tools .filter-select { width: auto; min-width: 0; margin: 0; padding: 7px 8px; }
+  .topbar-emp-tools .btn { white-space: nowrap; }
+
+  /* Thick, clearly visible grid lines on every table */
+  table { border-collapse: collapse; }
+  table th, table td { border: 2px solid rgba(26, 74, 110, 0.4) !important; }
+
+  /* Sticky header: the wrapper scrolls vertically so rows scroll under the header */
+  .table-wrap { overflow: auto; max-height: calc(100vh - 110px); }
+  .table-wrap thead th { position: sticky; top: 0; z-index: 5; background: #dbe8f1; box-shadow: 0 2px 0 rgba(26, 74, 110, 0.4); }
+</style>
+<style>
+  .modal-overlay#swapModal .modal { max-width: 720px; }
+  html, body { overflow-x: hidden; }
+  img, canvas, video { max-width: 100%; }
+
+  /* ── TABLET (≤900px) ── */
+  @media (max-width: 900px) {
+    .topbar { padding: 0 10px; }
+    .topbar-title { font-size: 1.1rem; }
+    /* Employees tools: second bar under the top bar */
+    body.emp-tools-on .topbar-emp-tools {
+      position: fixed; top: 56px; left: 0; right: 0; z-index: 94; margin: 0;
+      flex-wrap: wrap; padding: 8px 12px; background: #f0f7fb; border-bottom: 2px solid rgba(26, 74, 110, 0.25);
+    }
+    body.emp-tools-on .topbar-emp-tools .search-input { flex: 1 1 100%; width: 100%; }
+    body.emp-tools-on .topbar-emp-tools .filter-select { flex: 1 1 30%; }
+    body.emp-tools-on .topbar-emp-tools .btn { flex: 1 1 100%; }
+    body.emp-tools-on .main { padding-top: 200px !important; }
+    .table-wrap { max-height: calc(100vh - 130px); }
+    .modal-overlay { padding: 10px; }
+    .modal { max-width: 100%; max-height: 94vh; }
+    .grid-2 { grid-template-columns: 1fr !important; }
+    .wow-card { height: auto !important; min-height: 0; }
+    #dashTodayTasksCard, .dash-row-r2 > .wow-card { height: auto !important; max-height: 70vh; min-height: 260px; }
+    .chart-wrap { min-height: 220px; }
+  }
+
+  /* ── MOBILE (≤600px) ── */
+  @media (max-width: 600px) {
+    .topbar-btn { padding: 8px; }
+    #topbarSettingsBtn { font-size: 0 !important; }
+    .page, .page.active { padding: 8px 8px 80px !important; }
+    .wow-hero-inner { flex-direction: column; gap: 10px; }
+    .wow-divider { display: none; }
+    .wow-hero-inner > div { text-align: left !important; min-width: 0 !important; }
+    .emp-stats-row { grid-template-columns: 1fr 1fr !important; }
+    .btn, button, select, input { min-height: 40px; }
+    .table-wrap table { min-width: 560px; }
+    body.emp-tools-on .topbar-emp-tools .filter-select { flex: 1 1 100%; }
+    body.emp-tools-on .main { padding-top: 290px !important; }
+  }
+</style>
+<style>
+  .emp-filter-toggle { display: none !important; }
+  @media (max-width: 900px) {
+    body.emp-tools-on .emp-filter-toggle { display: flex !important; }
+    body.emp-filters-open .emp-filter-toggle { background: #cfe3f0; }
+    /* Collapsed by default on tablet/mobile: tools hidden, content moves up */
+    body.emp-tools-on:not(.emp-filters-open) .topbar-emp-tools { display: none !important; }
+    body.emp-tools-on:not(.emp-filters-open) .main { padding-top: 64px !important; }
+  }
+</style>
+<style>
+  /* Tasks: hide/unhide the in-page filter row */
+  [id^="tasks-"].filters-collapsed .filter-row:not(#printFilters) { display: none !important; }
+
+  /* Header names fully visible (keep the original column widths and cell ellipsis) */
+  thead th { white-space: normal; overflow: visible; text-overflow: clip; letter-spacing: 0.2px; padding-left: 8px; padding-right: 8px; word-break: normal; overflow-wrap: normal; }
+
+  /* Action column: each button is its own grid cell, separated by the same grid lines */
+  td:has(> div > .btn) { padding: 0 !important; }
+  td > div:has(> .btn) { display: flex !important; align-items: stretch !important; gap: 0 !important; min-height: 46px; }
+  td > div > .btn { flex: 1 1 auto; margin: 0 !important; border: 0 !important; border-right: 2px solid rgba(26, 74, 110, 0.4) !important; display: flex; align-items: center; justify-content: center; padding: 0 12px; }
+  td > div > .btn:last-child { border-right: 0 !important; }
+  td > .btn { border: 2px solid rgba(26, 74, 110, 0.4) !important; margin: 2px 3px; }
+
+  @media (max-width: 900px) {
+    body.tasks-tools-on:not(.emp-filters-open) .main { padding-top: 64px !important; }
+    body.tasks-tools-on.emp-filters-open .main { padding-top: 150px !important; }
+    body.tasks-tools-on .topbar-emp-tools .btn { flex: 1 1 40%; }
+  }
+  @media (max-width: 600px) { body.tasks-tools-on.emp-filters-open .main { padding-top: 190px !important; } }
+</style>
+<style>
+  td > div > .btn { padding: 0 8px; }
+</style>
+<style>
+  /* Task list cells: wrap up to two lines, then ... */
+  .clamp2 { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden !important; white-space: normal !important; overflow-wrap: anywhere; text-overflow: ellipsis; line-height: 1.3; }
+  #tasksTbody td { white-space: normal !important; }
+  .table-wrap thead th { background: #dbe8f1 !important; background-clip: padding-box; }
+  .table-wrap thead { position: sticky; top: 0; z-index: 6; }
+</style>
+<style>
+  /* Everything in every table is centred */
+  table th, table td { text-align: center !important; vertical-align: middle; }
+  table td > div:not(.clamp2), table td > span:not(.clamp2):not(.badge) { justify-content: center; }
+  table td .clamp2 { text-align: center; }
+  table .badge { margin-left: auto; margin-right: auto; }
+</style>
+<style>
+  /* Action cells in every table: buttons as grid cells (generalised) */
+  td:has(> div > button), td:has(> div > a.btn), td:has(> button:only-child) { padding: 0 !important; }
+  td > div:has(> button), td > div:has(> a.btn) { display: flex !important; align-items: stretch !important; justify-content: stretch !important; gap: 0 !important; min-height: 46px; width: 100%; }
+  td > div > button, td > div > a.btn { flex: 1 1 0; min-width: 0; margin: 0 !important; border: 0 !important; border-right: 2px solid rgba(26, 74, 110, 0.4) !important; display: flex !important; align-items: center; justify-content: center; padding: 0 8px !important; white-space: nowrap; }
+  td > div > button:last-child, td > div > a.btn:last-child { border-right: 0 !important; }
+  td > button:only-child { width: 100%; min-height: 46px; margin: 0 !important; border: 0 !important; }
+</style>
+<style>
+  /* Task names in every task tab: two lines then ... */
+  td .td-name { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  table .badge { padding: 3px 6px; }
+  /* Clearer divider + no glow on grid-cell action buttons */
+  td > div > button, td > div > a.btn { border-right-color: rgba(26, 74, 110, 0.65) !important; box-shadow: none !important; transform: none !important; border-radius: 0 !important; }
+  td > div > button:last-child { border-right: 0 !important; }
+</style>
+<style>
+  /* Wide screens: no inner scrollbar. The page scrolls and the header sticks under the top bar. */
+  @media (min-width: 1500px) {
+    .card:has(> .table-wrap), .glass-card:has(> .table-wrap) { overflow: visible !important; }
+    .table-wrap { overflow: visible !important; max-height: none !important; }
+    .table-wrap thead th { top: 72px; }
+    .table-wrap thead { top: 72px; }
+    .table-wrap table { min-width: 0 !important; }
+  }
+  /* Smaller action buttons */
+  td > div > button, td > div > a.btn { padding: 0 6px !important; }
+  td > div:has(> button) { min-height: 40px; }
+</style>
+<style>
+  /* overflow-x:hidden on html/body turns body into a scroll container and breaks position:sticky; clip does not */
+  html, body { overflow-x: clip !important; overflow-y: visible !important; }
+  #appShell, .main { overflow: visible; }
+</style>
+<style>
+  /* Report tabs always on one line */
+  #reportTabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; gap: 2px; }
+  #reportTabs .inner-tab { padding: 8px 12px; white-space: nowrap; flex: 0 0 auto; }
+  #mondayMeetingBtn.active { box-shadow: 0 0 0 2px rgba(26, 74, 110, 0.5); }
+</style>
+<style>
+  body.report-filters-hidden #reportFilterBar { display: none !important; }
+</style>
+<style>
+  /* Weekly breakdown / employee details: near-full-screen modal */
+  #empDrillPanel[style*="display: block"] {
+    position: fixed !important; inset: 18px !important; z-index: 600; overflow: auto;
+    background: #eef5fa; padding: 16px; margin: 0 !important;
+    border: 2px solid rgba(26, 74, 110, 0.5);
+    box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.45), 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+  #empDrillPanel > .card { margin-top: 0 !important; }
+  #empDrillClose { display: none; position: fixed; top: 26px; right: 30px; z-index: 601; background: #fff; border: 2px solid rgba(26, 74, 110, 0.6); color: #1a4a6e; font-weight: 700; padding: 8px 16px; cursor: pointer; }
+  #empDrillPanel[style*="display: block"] + #empDrillClose { display: block; }
+  #empDrillPanel .table-wrap { max-height: none !important; overflow: visible !important; } #empDrillPanel .card { overflow: visible !important; }
+  #empDrillPanel .table-wrap thead th { top: 0 !important; }
+  @media (max-width: 900px) { #empDrillPanel[style*="display: block"] { inset: 8px !important; padding: 10px; } #empDrillClose { top: 14px; right: 16px; } }
+</style>
+<style>#empDrillClose { display: none !important; }</style>
+<style>
+  /* Breakdown / details modals: title bar + table header stay put, only the rows scroll */
+  #empDrillPanel > .card { padding-top: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  #empDrillPanel .card > div:first-child:has(button) {
+    position: sticky; top: 0; z-index: 8; background: #eef5fa; box-sizing: border-box;
+    height: 76px; margin: 0 !important; padding: 8px 0; border-bottom: 2px solid rgba(26, 74, 110, 0.4);
+    align-items: center; flex-wrap: nowrap !important;
+  }
+  #empDrillPanel .table-wrap thead th { top: 76px !important; }
+  #empDrillPanel .table-wrap thead { top: 76px !important; }
+</style>
+<style>
+  /* Solid partition between every pair of action buttons (2, 3 or more) */
+  td > div:has(> button) > button { border-right: 2px solid #3d6a8a !important; }
+  td > div:has(> button) > button:last-child { border-right: 0 !important; }
+  td > div:has(> button) > button + button { border-left: 2px solid #3d6a8a !important; }
+  td > div:has(> button) > button:last-child { margin-right: 0 !important; }
+</style>
+<style>
+  /* Partition via a 2px dark gap showing the container colour (independent of button borders) */
+  td:has(> div > button) { height: 1px; }
+  td > div:has(> button) { gap: 2px !important; background: #3d6a8a; height: 100%; min-height: 46px; }
+  td > div:has(> button) > button { border: 0 !important; margin: 0 !important; background-clip: padding-box; }
+  td > div:has(> button) > .btn-ghost { background: #f4f9fc !important; }
+</style>
+<style>
+  /* Smaller, framed action group: buttons inset in the cell with a clear dark partition between them */
+  td:has(> div > button) { height: auto; padding: 8px 10px !important; }
+  td > div:has(> button) { height: auto !important; min-height: 38px !important; width: auto !important; max-width: 100%; margin: 0 auto; padding: 2px; gap: 2px !important; background: #3d6a8a; box-sizing: border-box; }
+  td > div:has(> button) > button { flex: 1 1 0; min-height: 34px; padding: 0 10px !important; font-size: 1.1rem; }
+</style>
+<style>
+  /* Action buttons = real sub-columns: full cell height, separated by a grid line like the other columns */
+  td:has(> div > button) { height: 1px; padding: 0 !important; }
+  td > div:has(> button) { height: 100% !important; min-height: 48px !important; width: 100% !important; margin: 0 !important; padding: 0 !important; gap: 2px !important; background: rgba(26, 74, 110, 0.4); }
+  td > div:has(> button) > button { min-height: 0; align-self: stretch; padding: 0 8px !important; }
+  td > div:has(> button) > .btn-ghost { background: #f7fbfe !important; }
+  td > div:has(> button) > .btn-success { box-shadow: none !important; }
+</style>
+<style>
+  /* Each action sits in its own grid cell, drawn as a bordered button inset from the cell edges */
+  td > div:has(> button) > button {
+    --bfill: #e3eef6; --bborder: #3d6a8a; --btext: #1a2f40;
+    background: #f7fbfe !important; color: var(--btext) !important; box-shadow: none !important;
+  }
+  td > div:has(> button) > .btn-success { --bfill: linear-gradient(180deg, #22a65a, #0fae72); --bborder: #0b6b3a; --btext: #fff; }
+  td > div:has(> button) > .btn-danger { --bfill: #f9dede; --bborder: #b02a2a; --btext: #a21f1f; }
+  td > div:has(> button) > .btn-accent { --bfill: linear-gradient(180deg, #2a6496, #1a4a6e); --bborder: #123651; --btext: #fff; }
+  td > div:has(> button) > button::before {
+    content: '' !important; position: absolute !important; inset: 8px 8px !important; z-index: -1 !important;
+    background: var(--bfill) !important; border: 2px solid var(--bborder) !important; border-radius: 0 !important; pointer-events: none;
+  }
+  td > div:has(> button) > button { padding: 0 20px !important; min-height: 56px; }
+</style>
+<style>
+  /* Monday Meeting header: compact, 1-2 lines */
+  #mondayMeetingCard > div:first-child { margin-bottom: 10px !important; align-items: center !important; }
+  #mondayMeetingCard > div:first-child > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; flex: 1 1 600px; }
+  #mondayMeetingCard > div:first-child > div:first-child > * { margin: 0 !important; }
+  #mondayMeetingCard > div:first-child > div:first-child label { display: inline !important; margin: 0 8px 0 0 !important; }
+  #mondayMeetingCard > div:first-child > div:first-child > div:nth-child(3) { display: flex; align-items: center; }
+  #mondayMeetingCard > div:first-child > div:first-child select { width: auto !important; max-width: 420px; }
+</style>

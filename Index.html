@@ -170,8 +170,7 @@
         </div>
         <div class="sb-brand-text">
           <div class="sb-company" id="topbarCompany">Vivek Industries</div>
-          <div class="sb-tagline">CheckList Accountability Process</div>
-        </div>
+                  </div>
       </div>
 
       <!-- User pill -->
@@ -207,8 +206,64 @@
           </svg>
         </button>
         <span class="topbar-title" id="topbarTitle">Dashboard</span>
+        <div class="topbar-greeting">
+          <div class="dash-greeting-text" id="dashGreeting">Good Morning</div>
+          <div class="dash-greeting-date" id="dashDate">Loading...</div>
+        </div>
       </div>
       <div class="topbar-right">
+        <div class="topbar-emp-tools" id="topbarReportTools" style="display:none">
+          <button class="btn btn-ghost btn-sm" id="reportFilterToggleBtn" onclick="toggleReportFilters()">Hide Filters</button>
+          <button class="btn btn-accent btn-sm" id="mondayMeetingBtn" onclick="switchReportTab('monday',document.getElementById('mondayMeetingBtn'))" style="background:var(--grad-prime);white-space:nowrap" title="Last week scores + this week plan for all employees">Monday Meeting Report</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportReportExcel()">Export Excel</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportReportPDF()">Download PDF</button>
+        </div>
+        <div class="topbar-emp-tools" id="topbarHolidayTools" style="display:none">
+          <select class="filter-select" id="holidayYearFilter" onchange="renderHolidays()">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+          <select class="filter-select" id="holidayTypeFilter" onchange="renderHolidays()">
+            <option value="">All Types</option>
+            <option value="national">National Holiday</option>
+            <option value="regional">Regional Holiday</option>
+            <option value="festival">Festival</option>
+            <option value="custom">Custom</option>
+          </select>
+          <button class="btn btn-accent btn-sm" onclick="openAddHoliday()">+ Add Holiday</button>
+        </div>
+        <div class="topbar-emp-tools" id="topbarAutoTools" style="display:none">
+          <button class="btn btn-accent btn-sm" onclick="openAddAutomation()">+ Add Rule</button>
+        </div>
+        <div class="topbar-emp-tools" id="topbarTaskTools" style="display:none">
+          <button class="btn btn-ghost btn-sm" id="taskFilterToggleBtn" onclick="toggleTaskFilters()">Hide Filters</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportAllTasksExcel()">Export All</button>
+          <button class="btn btn-ghost btn-sm" id="exportTabBtn" onclick="exportCurrentTabExcel()">Export This Tab</button>
+          <button class="btn btn-accent btn-sm" id="addTaskBtn" onclick="openAddTask()">+ Add Task</button>
+        </div>
+        <div class="topbar-emp-tools" id="topbarEmpTools" style="display:none">
+          <input type="text" class="search-input" id="empSearch" placeholder="Search by name, email, department..."
+            oninput="renderEmployees()" />
+          <select class="filter-select" id="empDeptFilter" onchange="renderEmployees()">
+            <option value="">All Departments</option>
+          </select>
+          <select class="filter-select" id="empRoleFilter" onchange="renderEmployees()">
+            <option value="">All Roles</option>
+            <option value="staff">Staff</option>
+            <option value="pc">Process Coordinator</option>
+            <option value="admin">Admin</option>
+          </select>
+          <select class="filter-select" id="empStatusFilter" onchange="renderEmployees()">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="openSwapPanel()">Swap Assignment</button>
+        </div>
+        <button class="topbar-btn emp-filter-toggle" id="empFilterToggle" onclick="toggleEmpFilters()" title="Show / hide filters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
+        </button>
         <button class="topbar-btn" id="refreshBtn" onclick="refreshCurrentPage()" title="Refresh data">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
             <polyline points="23 4 23 10 17 10" />
@@ -222,14 +277,6 @@
             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
           </svg>
           <div class="notif-dot" id="notifDot" style="display:none"></div>
-        </button>
-        <button class="topbar-btn" id="topbarSettingsBtn" onclick="showPage('settings')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
-            <circle cx="12" cy="12" r="3" />
-            <path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-          Settings
         </button>
       </div>
     </header>
@@ -250,13 +297,6 @@
         <div id="annBanner"></div>
 
         <!-- GREETING -->
-        <div class="dash-greeting-row">
-          <div>
-            <div class="dash-greeting-text" id="dashGreeting">Good Morning</div>
-            <div class="dash-greeting-date" id="dashDate">Loading...</div>
-          </div>
-          <div></div>
-        </div>
 
         <!-- ROW 1: Score + Star + Nudge + Pulse (4 cards, same row) -->
         <div class="dash-row dash-row-r1" style="gap:8px">
@@ -436,15 +476,6 @@
       <!-- EMPLOYEES PAGE -->
       <div class="page" id="page-employees">
 
-        <div class="emp-page-header">
-          <div>
-            <h1 class="page-title">Employees</h1>
-            <p class="page-sub">Managed centrally in the Auth sheet — view only</p>
-          </div>
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-ghost btn-sm" onclick="openSwapPanel()">Swap Assignment</button>
-          </div>
-        </div>
         <div id="swapPanel" style="display:none;margin-bottom:16px"></div>
 
         <!-- Stats row -->
@@ -465,26 +496,6 @@
             <div class="emp-stat-val" style="color:#8a93a6" id="empStatDepts">—</div>
             <div class="emp-stat-lbl">Departments</div>
           </div>
-        </div>
-
-        <!-- Filters -->
-        <div class="filter-row" style="margin-bottom:16px">
-          <input type="text" class="search-input" id="empSearch" placeholder="Search by name, email, department..."
-            oninput="renderEmployees()" />
-          <select class="filter-select" id="empDeptFilter" onchange="renderEmployees()">
-            <option value="">All Departments</option>
-          </select>
-          <select class="filter-select" id="empRoleFilter" onchange="renderEmployees()">
-            <option value="">All Roles</option>
-            <option value="staff">Staff</option>
-            <option value="pc">Process Coordinator</option>
-            <option value="admin">Admin</option>
-          </select>
-          <select class="filter-select" id="empStatusFilter" onchange="renderEmployees()">
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
         </div>
 
         <!-- Table -->
@@ -511,20 +522,6 @@
 
       <!-- TASKS PAGE — with Import as sub-tab (FIX #5) -->
       <div class="page" id="page-tasks">
-        <div class="page-header">
-          <div class="hdr-row">
-            <div>
-              <h1>Tasks</h1>
-              <p>Manage task templates and imports</p>
-            </div>
-            <div style="display:flex;gap:8px">
-              <button class="btn btn-ghost btn-sm" onclick="exportAllTasksExcel()">Export All</button>
-              <button class="btn btn-ghost btn-sm" id="exportTabBtn" onclick="exportCurrentTabExcel()">Export This
-                Tab</button>
-              <button class="btn btn-accent btn-sm" id="addTaskBtn" onclick="openAddTask()">+ Add Task</button>
-            </div>
-          </div>
-        </div>
         <div class="inner-tabs" id="tasksTabs">
           <button class="inner-tab active" onclick="switchTasksTab('list',this)" id="tabList">Task List <span
               id="tabListCount"
@@ -630,17 +627,17 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
-              <table style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <table style="table-layout:fixed;width:100%;min-width:1150px;border-collapse:collapse">
                 <colgroup>
                   <col style="width:3%" />
-                  <col style="width:18%" />
-                  <col style="width:10%" />
-                  <col style="width:18%" />
-                  <col style="width:6%" />
-                  <col style="width:7%" />
+                  <col style="width:17%" />
+                  <col style="width:13%" />
+                  <col style="width:14%" />
                   <col style="width:8%" />
-                  <col style="width:8%" />
-                  <col style="width:22%" />
+                  <col style="width:9%" />
+                  <col style="width:9%" />
+                  <col style="width:9%" />
+                  <col style="width:18%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -705,19 +702,19 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
-              <table style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <table style="table-layout:fixed;width:100%;min-width:1500px;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:22%" />
+                  <col style="width:17%" />
                   <col style="width:11%" />
                   <col style="width:10%" />
-                  <col style="width:6%" /> <!-- Added Freq column -->
-                  <col style="width:8%" />
+                  <col style="width:5%" /> <!-- Added Freq column -->
+                  <col style="width:7%" />
                   <col style="width:5%" />
-                  <col style="width:6%" />
+                  <col style="width:8%" />
                   <col style="width:8%" />
                   <col style="width:6%" />
                   <col style="width:6%" />
-                  <col style="width:12%" />
+                  <col style="width:17%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -776,14 +773,14 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
-              <table style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <table style="table-layout:fixed;width:100%;min-width:950px;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:26%" />
-                  <col style="width:14%" />
+                  <col style="width:28%" />
+                  <col style="width:16%" />
                   <col style="width:22%" />
-                  <col style="width:9%" />
-                  <col style="width:11%" />
                   <col style="width:10%" />
+                  <col style="width:12%" />
+                  <col style="width:12%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -843,18 +840,18 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
-              <table style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <table style="table-layout:fixed;width:100%;min-width:1400px;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:22%" />
-                  <col style="width:11%" />
+                  <col style="width:18%" />
+                  <col style="width:12%" />
                   <col style="width:10%" />
-                  <col style="width:6%" /> <!-- Added Freq column -->
+                  <col style="width:5%" /> <!-- Added Freq column -->
                   <col style="width:9%" />
-                  <col style="width:7%" />
                   <col style="width:6%" />
                   <col style="width:8%" />
-                  <col style="width:7%" />
-                  <col style="width:14%" />
+                  <col style="width:8%" />
+                  <col style="width:6%" />
+                  <col style="width:18%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -915,18 +912,18 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
-              <table style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <table style="table-layout:fixed;width:100%;min-width:1400px;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:20%" />
-                  <col style="width:11%" />
-                  <col style="width:11%" />
-                  <col style="width:6%" />
+                  <col style="width:18%" />
+                  <col style="width:10%" />
+                  <col style="width:10%" />
+                  <col style="width:5%" />
                   <col style="width:8%" />
-                  <col style="width:6%" />
+                  <col style="width:8%" />
                   <col style="width:9%" />
                   <col style="width:9%" />
                   <col style="width:6%" />
-                  <col style="width:14%" />
+                  <col style="width:17%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -983,15 +980,15 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
-              <table style="table-layout:fixed;width:100%;border-collapse:collapse">
+              <table style="table-layout:fixed;width:100%;min-width:1000px;border-collapse:collapse">
                 <colgroup>
-                  <col style="width:24%" />
-                  <col style="width:12%" />
-                  <col style="width:12%" />
-                  <col style="width:7%" />
-                  <col style="width:12%" />
-                  <col style="width:9%" />
-                  <col style="width:9%" />
+                  <col style="width:26%" />
+                  <col style="width:14%" />
+                  <col style="width:14%" />
+                  <col style="width:8%" />
+                  <col style="width:14%" />
+                  <col style="width:10%" />
+                  <col style="width:14%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -1103,31 +1100,13 @@
 
       <!-- REPORTS PAGE -->
       <div class="page" id="page-reports">
-        <div class="page-header">
-          <div class="hdr-row">
-            <div>
-              <h1>Reports</h1>
-              <p>Performance analytics & team accountability</p>
-            </div>
-            <div style="display:flex;gap:10px">
-              <button class="btn btn-ghost btn-sm" onclick="exportReportExcel()">Export Excel</button>
-              <button class="btn btn-ghost btn-sm" onclick="exportReportPDF()">Download PDF</button>
-            </div>
-          </div>
-        </div>
         <div class="inner-tabs" id="reportTabs">
           <button class="inner-tab active" onclick="switchReportTab('weekly',this)">Weekly</button>
           <button class="inner-tab" onclick="switchReportTab('employee',this)">By Employee</button>
           <button class="inner-tab" onclick="switchReportTab('dept',this)">By Department</button>
           <button class="inner-tab" onclick="switchReportTab('trends',this)">Trends</button>
           <button class="inner-tab" onclick="switchReportTab('emphistory',this)">Employee History</button>
-        </div>
-        <div style="margin-bottom:16px">
-          <button class="btn btn-accent btn-sm"
-            onclick="switchReportTab('monday',document.getElementById('mondayMeetingBtn'))" id="mondayMeetingBtn"
-            style="background:var(--grad-prime)">Monday Meeting Report</button>
-          <span style="font-size:0.78rem;color:var(--text-3);margin-left:12px">Last week scores + this week plan for all
-            employees</span>
+        
         </div>
         <div id="reportContent">
           <div id="reportFilterBar"></div>
@@ -1135,7 +1114,8 @@
           <div id="reportTable"></div>
         </div>
         <!-- Employee drill-down panel (hidden until row clicked) -->
-        <div id="empDrillPanel" style="display:none;margin-top:20px"></div>
+        <div id="empDrillPanel" style="display:none"></div>
+
       </div>
 
       <!-- AI INSIGHTS PAGE — powered by Claude API (FIX #6) -->
@@ -1213,29 +1193,6 @@
 
       <!-- HOLIDAYS PAGE -->
       <div class="page" id="page-holidays">
-        <div class="page-header">
-          <div class="hdr-row">
-            <div>
-              <h1>Holiday List</h1>
-              <p>Configure task shifting for holidays</p>
-            </div>
-            <button class="btn btn-accent btn-sm" onclick="openAddHoliday()">+ Add Holiday</button>
-          </div>
-        </div>
-        <div class="filter-row">
-          <select class="filter-select" id="holidayYearFilter" onchange="renderHolidays()">
-            <option value="2025">2025</option>
-            <option value="2026" selected>2026</option>
-            <option value="2027">2027</option>
-          </select>
-          <select class="filter-select" id="holidayTypeFilter" onchange="renderHolidays()">
-            <option value="">All Types</option>
-            <option value="national">National Holiday</option>
-            <option value="regional">Regional Holiday</option>
-            <option value="festival">Festival</option>
-            <option value="custom">Custom</option>
-          </select>
-        </div>
         <div id="holidayList"></div>
       </div>
 
@@ -1327,10 +1284,6 @@
 
       <!-- SETTINGS PAGE -->
       <div class="page" id="page-settings">
-        <div class="page-header">
-          <h1>Settings</h1>
-          <p>Configure your workspace</p>
-        </div>
         <div class="inner-tabs">
           <button class="inner-tab active" onclick="switchSettingsTab('company',this)">Company</button>
           <button class="inner-tab" onclick="switchSettingsTab('logo',this)">Logo & Branding</button>
@@ -1618,15 +1571,6 @@
 
       <!-- AUTOMATIONS PAGE (66) -->
       <div class="page" id="page-automations">
-        <div class="page-header">
-          <div class="hdr-row">
-            <div>
-              <h1>Automations</h1>
-              <p>If-then rules that run automatically</p>
-            </div>
-            <button class="btn btn-accent btn-sm" onclick="openAddAutomation()">+ Add Rule</button>
-          </div>
-        </div>
         <div class="card" style="margin-bottom:20px;background:rgba(0,212,255,0.04);border-color:var(--border-glow)">
           <div style="font-size:0.88rem;color:var(--text-2)"> Set up if-then rules here. Examples:
             <em>"If score drops below 50%, notify admin"</em>.
@@ -1680,6 +1624,15 @@
 
   <!-- MODALS -->
   <!-- Add/Edit Employee modal removed — employees managed centrally in Auth sheet -->
+
+  <div class="modal-overlay" id="swapModal" data-static="1">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Swap Task Assignment</h3><button class="modal-close" onclick="closeModal('swapModal')">✕</button>
+      </div>
+      <div class="modal-body" id="swapModalBody"></div>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="rejectTaskModal">
     <div class="modal">
@@ -2371,7 +2324,7 @@
       $id('sbRole').textContent = { superadmin: 'Super Admin', admin: 'Admin', pc: 'Process Coordinator', staff: 'Staff' }[APP.role] || 'Staff';
       $id('sbAvatar').textContent = ($id('sbName').textContent[0] || 'U').toUpperCase();
       const co = APP.user?.companyName || APP.user?.company || '';
-      if ($id('topbarCompany')) $id('topbarCompany').textContent = co;
+      if ($id('topbarCompany')) $id('topbarCompany').textContent = (co || 'Vivek Industries') + ' Checklist';
     }
 
     // ═══════════════════════════════════════
@@ -2416,6 +2369,49 @@
       showPage(APP.role === 'superadmin' ? 'superadmin' : 'dashboard');
     }
 
+    // Enforce a 1.1rem minimum font size everywhere (leaves larger text and icons untouched)
+    (function () {
+      let timer = null;
+      function enforce() {
+        timer = null;
+        const min = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.1;
+        document.querySelectorAll('body *').forEach(function (el) {
+          if (el.closest('svg,canvas,script,style,.dash-info-btn,.task-check,.notif-dot,.skeleton')) return;
+          let hasText = false;
+          for (let n = el.firstChild; n; n = n.nextSibling) { if (n.nodeType === 3 && n.nodeValue.trim()) { hasText = true; break; } }
+          if (!hasText && el.tagName !== 'INPUT' && el.tagName !== 'SELECT' && el.tagName !== 'TEXTAREA') return;
+          if (parseFloat(getComputedStyle(el).fontSize) < min - 0.1) el.style.setProperty('font-size', '1.1rem', 'important');
+        });
+      }
+      function schedule() { if (!timer) timer = setTimeout(enforce, 200); }
+      new MutationObserver(function (m) { if (m.some(function (x) { return x.type === 'childList' || x.type === 'characterData'; })) schedule(); })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+      window.addEventListener('load', schedule);
+    })();
+
+    // Filters are hidden/shown per sub-tab (each sub-tab has its own filter row)
+    function activeTasksSubTab() {
+      const el = document.querySelector('#tasksTabs .inner-tab.active');
+      const m = el && /switchTasksTab\('([a-z]+)'/.exec(el.getAttribute('onclick') || '');
+      return m ? m[1] : 'list';
+    }
+    function syncTaskFilterBtn() {
+      const c = $id('tasks-' + activeTasksSubTab()); const b = $id('taskFilterToggleBtn');
+      if (b && c) b.textContent = c.classList.contains('filters-collapsed') ? 'Show Filters' : 'Hide Filters';
+    }
+    function toggleTaskFilters() {
+      const c = $id('tasks-' + activeTasksSubTab()); if (!c) return;
+      c.classList.toggle('filters-collapsed'); syncTaskFilterBtn();
+    }
+    // Report drill-down panels open as a near-full-screen modal. Move them to <body> so the
+    // page's `contain: layout` can't trap their position:fixed.
+    (function () {
+      ['empDrillPanel'].forEach(function (id) { var e = document.getElementById(id); if (e) document.body.appendChild(e); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var p = document.getElementById('empDrillPanel'); if (p) p.style.display = 'none'; } });
+    })();
+
+    function toggleEmpFilters() { document.body.classList.toggle('emp-filters-open'); }
+
     function showPage(id) {
       if (APP.role === 'staff' && id !== 'dashboard') id = 'dashboard';
       // Enforce sidebar access for every role except admin/superadmin (who see everything by
@@ -2431,6 +2427,13 @@
       const nav = $id('nav-' + id); if (nav) nav.classList.add('active');
       const titles = { dashboard: 'Dashboard', employees: 'Employees', 'emp-import': 'Bulk Upload', tasks: 'Tasks', reports: 'Reports', ai: 'AI Insights', activity: 'Audit & Activity', superadmin: 'Super Admin', settings: 'Settings', holidays: 'Holiday List', audit: 'Audit & Activity', automations: 'Automations' };
       $id('topbarTitle').textContent = titles[id] || id;
+      var _toolMap = { reports: 'topbarReportTools', holidays: 'topbarHolidayTools', automations: 'topbarAutoTools' };
+      Object.keys(_toolMap).forEach(function (k) { var t = $id(_toolMap[k]); if (t) t.style.display = (id === k ? 'flex' : 'none'); });
+      document.body.classList.toggle('emp-tools-on', id === 'employees' || id === 'tasks' || !!_toolMap[id]);
+      document.body.classList.toggle('tasks-tools-on', id === 'tasks' || !!_toolMap[id]);
+      var tt = $id('topbarTaskTools'); if (tt) tt.style.display = (id === 'tasks' ? 'flex' : 'none');
+      var et = $id('topbarEmpTools'); if (et) et.style.display = (id === 'employees' ? 'flex' : 'none');
+      var tg = document.querySelector('.topbar-greeting'); if (tg) tg.style.display = (id === 'dashboard' ? '' : 'none');
       if (id === 'reports') { loadReports(); }
       if (id === 'employees') { loadEmployees(); }  // no loadWeekPlanner — only load when actually needed
       if (id === 'tasks') loadTasks();
@@ -2545,6 +2548,7 @@
       if (tab === 'completed') renderAllCompletedTable();
       if (tab === 'future') renderFutureTasksTable();
       if (tab === 'list') renderTasks();
+      syncTaskFilterBtn();
       updateTaskTabCounts();
     }
 
@@ -2611,8 +2615,8 @@
           + '<td>' + escHtml(t.doerName || '—') + '</td>'
           + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (t.freq || 'D') + '</span></td>' /* <--- ADD THIS LINE */
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + dateCell + '</td>'
-          + '<td style="font-size:0.82rem;color:var(--text-2)">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
-          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'HIGH' : t.priority === 'L' ? 'LOW' : 'MEDIUM') + '</span></td>'
+          + '<td style="font-size:0.82rem;color:var(--text-2);white-space:nowrap">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
+          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'H' : t.priority === 'L' ? 'L' : 'M') + '</span></td>'
           + '<td><span class="badge badge-red">Pending</span>' + _waBadge(t.id) + '</td>'
           + '<td>' + _proofCell(t.id) + '</td>'
           + '<td><div style="display:flex;gap:5px">'
@@ -2680,7 +2684,7 @@
           + '<td>' + escHtml(t.doerName || '—') + '</td>'
           + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (t.freq || 'D') + '</span></td>'
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(t.plannedDate) + '</td>'
-          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'HIGH' : t.priority === 'L' ? 'LOW' : 'MEDIUM') + '</span></td>'
+          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'H' : t.priority === 'L' ? 'L' : 'M') + '</span></td>'
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + escHtml(t.doneBy || '—') + late + '</td>'
           + '<td style="font-size:0.8rem;color:var(--text-3)">' + (t.completedAt ? new Date(t.completedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—') + '</td>'
           + '<td>' + _proofCell(t.id) + '</td>'
@@ -2940,9 +2944,9 @@
           + (t.swapped ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px">Swapped</span>' : '')
           + (t.shifted ? ' <span class="badge badge-gold" style="font-size:0.62rem;padding:2px 6px" title="Originally due ' + fmtDate(t.originDate) + '">From ' + fmtDate(t.originDate) + '</span>' : '')
           + '</td>'
-          + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (FREQ[t.freq] || t.freq || 'D') + '</span></td>'
-          + '<td style="font-size:0.82rem;color:var(--text-2)">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
-          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'HIGH' : t.priority === 'L' ? 'LOW' : 'MEDIUM') + '</span></td>'
+          + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (t.freq || 'D') + '</span></td>'
+          + '<td style="font-size:0.82rem;color:var(--text-2);white-space:nowrap">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
+          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'H' : t.priority === 'L' ? 'L' : 'M') + '</span></td>'
           + '</tr>';
       }).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-3)">No tasks scheduled for tomorrow</td></tr>';
     }
@@ -2998,10 +3002,10 @@
           + (t.swapped ? ' <span class="badge badge-purple" style="font-size:0.62rem;padding:2px 6px" title="Reassigned via active swap">Swapped</span>' : '')
           + (t.shifted ? ' <span class="badge badge-gold" style="font-size:0.62rem;padding:2px 6px" title="Originally due ' + fmtDate(t.originDate) + '">From ' + fmtDate(t.originDate) + '</span>' : '')
           + '</td>'
-          + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (FREQ[t.freq] || t.freq || 'D') + '</span></td>'
+          + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (t.freq || 'D') + '</span></td>'
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + fmtDate(t.plannedDate) + '</td>'
-          + '<td style="font-size:0.82rem;color:var(--text-2)">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
-          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'HIGH' : t.priority === 'L' ? 'LOW' : 'MEDIUM') + '</span></td>'
+          + '<td style="font-size:0.82rem;color:var(--text-2);white-space:nowrap">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
+          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'H' : t.priority === 'L' ? 'L' : 'M') + '</span></td>'
           + '</tr>';
       }).join('') || '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-3)">No tasks scheduled in the next 7 days</td></tr>';
     }
@@ -3289,7 +3293,8 @@
       const info = WIDGET_INFO[key]; if (!info) return;
       $id('widgetInfoTitle').textContent = info.title;
       $id('widgetInfoBody').innerHTML = info.body;
-      $id('widgetInfoPopup').style.display = 'flex';
+      var wp = $id('widgetInfoPopup'); if (wp.parentNode !== document.body) document.body.appendChild(wp); // .page has contain:layout, which would trap position:fixed
+      wp.style.display = 'flex';
     }
 
 
@@ -3322,7 +3327,7 @@
       </div>
       <div class="task-right">
         ${t.status === 'missed' && t.lockedNotDone ? '<span class="badge badge-red">Not Done (Locked)</span>' : (t.status === 'pending' && fmtDate(t.plannedDate) !== fmtDate(today()) ? '<span class="badge badge-orange">Overdue</span>' : '')}
-        ${t.priority ? `<span class="badge pri-${t.priority}" style="padding:2px 6px;font-size:0.68rem">${t.priority === 'H' ? 'HIGH' : t.priority === 'M' ? 'MED' : 'LOW'}</span>` : ''}
+        ${t.priority ? `<span class="badge pri-${t.priority}" style="padding:2px 6px;font-size:0.68rem">${t.priority === 'H' ? 'H' : t.priority === 'M' ? 'M' : 'L'}</span>` : ''}
         ${t.status === 'done' && isLate(t) ? '<span class="late-badge">LATE</span>' : ''}
         ${t.status === 'done' && !isStaff ? `<button class="btn btn-ghost btn-sm" onclick="undoTask('${t.id}')">↩</button>` : ''}
       </div>
@@ -3463,7 +3468,7 @@
         <div class="task-meta">${task.dept || ''}${task.plannedTime && task.plannedTime != '00:00' ? ' · ' + task.plannedTime : ''}</div>
       </div>
       <div class="task-right">
-        ${task.priority ? `<span class="badge pri-${task.priority}" style="padding:2px 6px;font-size:0.68rem">${task.priority === 'H' ? 'HIGH' : task.priority === 'M' ? 'MED' : 'LOW'}</span>` : ''}
+        ${task.priority ? `<span class="badge pri-${task.priority}" style="padding:2px 6px;font-size:0.68rem">${task.priority === 'H' ? 'H' : task.priority === 'M' ? 'M' : 'L'}</span>` : ''}
         ${late ? '<span class="late-badge">LATE</span>' : ''}
         <button class="btn btn-ghost btn-sm" onclick="undoTask('${taskId}')">↩</button>
       </div>`;
@@ -3649,7 +3654,7 @@
         <div class="task-meta">${task.dept || ''}${task.plannedTime && task.plannedTime != '00:00' ? ' · ' + task.plannedTime : ''}</div>
       </div>
       <div class="task-right">
-        ${task.priority ? `<span class="badge pri-${task.priority}" style="padding:2px 6px;font-size:0.68rem">${task.priority === 'H' ? 'HIGH' : task.priority === 'M' ? 'MED' : 'LOW'}</span>` : ''}
+        ${task.priority ? `<span class="badge pri-${task.priority}" style="padding:2px 6px;font-size:0.68rem">${task.priority === 'H' ? 'H' : task.priority === 'M' ? 'M' : 'L'}</span>` : ''}
       </div>`;
           }
         } catch (e) { console.error('undo row refresh:', e); }
@@ -3695,16 +3700,20 @@
     function renderDashAtRisk() {
       const el = $id('dashAtRisk'); if (!el) return;
       const atRisk = getAtRiskEmployees();
-      if (!atRisk.length) { el.innerHTML = '<p style="color:var(--text-3);font-size:0.78rem;text-align:center;padding:4px">All employees on track</p>'; return; }
-      el.innerHTML = atRisk.slice(0, 4).map(function (e) {
+      if (!atRisk.length) { el.innerHTML = '<p style="color:var(--text-3);font-size:1.1rem;text-align:center;padding:4px">All employees on track</p>'; return; }
+      const list = atRisk.slice(0, 12);
+      // Few rows -> larger text to fill the card; many rows -> compact 1.1rem
+      const fs = list.length <= 2 ? '1.7rem' : list.length <= 4 ? '1.4rem' : list.length <= 6 ? '1.2rem' : '1.1rem';
+      const gap = list.length <= 4 ? 14 : 8;
+      el.innerHTML = list.map(function (e) {
         const pct = e.total > 0 ? Math.round((e.done / e.total) * 100) : 0;
-        return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">' +
-          '<div style="width:6px;height:6px;border-radius:50%;background:#ff453a;flex-shrink:0"></div>' +
+        return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:' + gap + 'px">' +
+          '<div style="width:8px;height:8px;background:#ff453a;flex-shrink:0"></div>' +
           '<div style="flex:1;min-width:0">' +
-          '<div style="font-size:0.78rem;font-weight:600;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(e.name) + '</div>' +
-          '<div class="prog-bar" style="height:3px;margin-top:3px"><div class="prog-bar-fill" style="width:' + pct + '%;background:#ff453a"></div></div>' +
+          '<div style="font-size:' + fs + ';font-weight:600;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(e.name) + '</div>' +
+          '<div class="prog-bar" style="height:4px;margin-top:3px"><div class="prog-bar-fill" style="width:' + pct + '%;background:#ff453a"></div></div>' +
           '</div>' +
-          '<span style="font-size:0.72rem;font-weight:700;color:#ff453a;flex-shrink:0">' + pct + '%</span>' +
+          '<span style="font-size:' + fs + ';font-weight:700;color:#ff453a;flex-shrink:0">' + pct + '%</span>' +
           '</div>';
       }).join('');
     }
@@ -3762,7 +3771,7 @@
 
     function renderDeptScores() {
       const depts = {}; APP.todayTasks.forEach(t => { if (!t.dept) return; if (!depts[t.dept]) depts[t.dept] = { total: 0, done: 0 }; depts[t.dept].total++; if (t.status === 'done') depts[t.dept].done++; });
-      const DASH_DEPT_LIMIT = 5;
+      const DASH_DEPT_LIMIT = Infinity;
       const entries = Object.entries(depts);
       const hiddenCount = Math.max(0, entries.length - DASH_DEPT_LIMIT);
       const shown = entries.slice(0, DASH_DEPT_LIMIT);
@@ -3978,13 +3987,11 @@
 
     // ═══ TASK SWAP ═══
     async function openSwapPanel() {
-      const panel = $id('swapPanel'); panel.style.display = 'block';
-      panel.innerHTML = '<div class="card"><div class="skeleton" style="height:120px"></div></div>';
+      const panel = $id('swapModalBody'); openModal('swapModal');
+      panel.innerHTML = '<div class="skeleton" style="height:120px"></div>';
       if (!APP._empLoaded || !APP.employees.length) await loadEmployeesData();
       const empOpts = '<option value="">— Select —</option>' + APP.employees.map(e => '<option value="' + e.id + '">' + escHtml(e.name) + '</option>').join('');
-      panel.innerHTML = '<div class="card">'
-        + '<h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:14px">Swap Task Assignment</h3>'
-        + '<p style="font-size:0.78rem;color:var(--text-3);margin-top:-8px;margin-bottom:14px">Note: tasks from templates using Doer Rotation are not affected by swaps — their assignee is fixed by the rotation schedule.</p>'
+      panel.innerHTML = '<p style="color:var(--text-3);margin-bottom:14px">Note: tasks from templates using Doer Rotation are not affected by swaps — their assignee is fixed by the rotation schedule.</p>'
         + '<div class="grid-2">'
         + '<div class="form-group"><label>From (currently assigned)</label><select id="swFrom" class="filter-select" style="width:100%">' + empOpts + '</select></div>'
         + '<div class="form-group"><label>To (temporary substitute)</label><select id="swTo" class="filter-select" style="width:100%">' + empOpts + '</select></div>'
@@ -3992,10 +3999,9 @@
         + '<div class="form-group"><label>End Date</label><input type="date" id="swEnd" class="search-input" style="flex:none;width:100%"/></div>'
         + '<div class="form-group" style="grid-column:1/-1"><label>Reason (optional)</label><input type="text" id="swReason" class="search-input" style="flex:none;width:100%" placeholder="e.g. Radha on leave"/></div>'
         + '</div>'
-        + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-accent btn-sm" onclick="createSwap()">Create Swap</button><button class="btn btn-ghost btn-sm" onclick="$id(\'swapPanel\').style.display=\'none\'">Close</button></div>'
-        + '<h4 style="font-size:0.88rem;font-weight:700;color:var(--text-1);margin:18px 0 10px">Existing Swaps</h4>'
-        + '<div id="swapList"><div class="skeleton" style="height:60px"></div></div>'
-        + '</div>';
+        + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-accent btn-sm" onclick="createSwap()">Create Swap</button><button class="btn btn-ghost btn-sm" onclick="closeModal(\'swapModal\')">Close</button></div>'
+        + '<h4 style="font-weight:700;color:var(--text-1);margin:18px 0 10px">Existing Swaps</h4>'
+        + '<div id="swapList"><div class="skeleton" style="height:60px"></div></div>';
       loadSwapList();
     }
     async function loadSwapList() {
@@ -4170,12 +4176,12 @@
         const priClass = pri === 'H' ? 'badge-red' : pri === 'L' ? 'badge-green' : 'badge-gold';
         return '<tr id="trow-' + t.id + '">'
           + '<td style="text-align:center;padding:8px"><input type="checkbox" class="taskRowCheck" data-tid="' + t.id + '" data-imported="' + (t._imported ? '1' : '0') + '" onchange="updateTaskSelection()" style="accent-color:var(--accent);cursor:pointer;width:14px;height:14px"/></td>'
-          + '<td><span class="td-name" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(t.name) + '">' + escHtml(t.name) + '</span></td>'
-          + '<td style="font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(t.dept || '—') + '</td>'
-          + '<td style="font-size:0.85rem;white-space:normal;overflow-wrap:break-word;line-height:1.4">' + (_isRotationTemplateClient(t) ? escHtml((t.rotationDoer1Name || '?') + ' / ' + (t.rotationDoer2Name || '?')) + '<br/><span class="badge badge-purple" style="font-size:0.62rem;padding:1px 5px;margin-top:2px;display:inline-block">↻ every ' + (t.rotationDays || 7) + 'd</span>' : escHtml(t.doerName || '—')) + '</td>'
-          + '<td><span class="badge badge-blue" style="font-size:0.75rem;padding:3px 8px">' + (FREQ[t.freq] || t.freq || '—') + '</span></td>'
+          + '<td><span class="td-name clamp2" style="display:-webkit-box" title="' + escHtml(t.name) + '">' + escHtml(t.name) + '</span></td>'
+          + '<td style="font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><div class="clamp2">' + escHtml(t.dept || '—') + '</div></td>'
+          + '<td style="font-size:0.85rem;white-space:normal;overflow-wrap:break-word;line-height:1.4"><div class="clamp2">' + (_isRotationTemplateClient(t) ? escHtml((t.rotationDoer1Name || '?') + ' / ' + (t.rotationDoer2Name || '?')) + '<br/><span class="badge badge-purple" style="font-size:0.62rem;padding:1px 5px;margin-top:2px;display:inline-block">↻ every ' + (t.rotationDays || 7) + 'd</span>' : escHtml(t.doerName || '—')) + '</div></td>'
+          + '<td><span class="badge badge-blue" style="font-size:0.75rem;padding:3px 8px">' + (t.freq || '—') + '</span></td>'
           + '<td style="font-size:0.83rem;color:var(--text-2)">' + dateStr + '</td>'
-          + '<td style="padding-right:10px"><span class="badge ' + priClass + '" style="font-size:0.75rem;padding:3px 8px">' + (pri === 'H' ? 'HIGH' : pri === 'L' ? 'LOW' : 'MEDIUM') + '</span></td>'
+          + '<td style="padding-right:10px"><span class="badge ' + priClass + '" style="font-size:0.75rem;padding:3px 8px">' + (pri === 'H' ? 'H' : pri === 'L' ? 'L' : 'M') + '</span></td>'
           + '<td>' + (t.isActive !== false ? '<span class="badge badge-green" style="font-size:0.75rem;padding:3px 8px">Active</span>' : '<span class="badge badge-red" style="font-size:0.75rem;padding:3px 8px">Off</span>') + '</td>'
           + '<td style="min-width:140px"><div style="display:flex;align-items:center;gap:4px">'
           + '<button class="btn btn-ghost btn-xs taskViewBtn" data-tid="' + t.id + '">View</button>'
@@ -4290,8 +4296,8 @@
           + '<td>' + escHtml(t.doerName || '—') + '</td>'
           + '<td><span class="badge badge-blue" style="font-size:0.7rem;padding:3px 6px">' + (t.freq || 'D') + '</span></td>' /* <--- ADD THIS LINE */
           + '<td style="font-size:0.82rem;color:var(--text-2)">' + dateCell + '</td>'
-          + '<td style="font-size:0.82rem;color:var(--text-2)">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
-          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'HIGH' : t.priority === 'L' ? 'LOW' : 'MEDIUM') + '</span></td>'
+          + '<td style="font-size:0.82rem;color:var(--text-2);white-space:nowrap">' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : '—') + '</td>'
+          + '<td><span class="badge pri-' + (t.priority || 'M') + '" style="padding:3px 8px;font-size:0.78rem">' + (t.priority === 'H' ? 'H' : t.priority === 'L' ? 'L' : 'M') + '</span></td>'
           + '<td>' + statusBadge + '</td>'
           + '<td style="font-size:0.82rem;color:var(--text-3)">' + escHtml(t.doneBy || '—') + '</td>'
           + '<td>' + _proofCell(t.id) + '</td>'
@@ -4893,7 +4899,7 @@
         const score = calcScore(ts).score;
         const _wpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
         const _wcard = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
-        $id('reportKPIs').innerHTML = _wcard(tot, 'Total', 'var(--accent)') + _wcard(dn, 'Completed', 'var(--accent4)') + _wcard(dn - dot, 'Delayed', 'var(--accent5)') + _wcard(tot - dn, 'Missed', 'var(--accent3)') + _wcard(score === null ? '—' : score + '%', 'Score', score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(dn, tot) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(dot, tot) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(tot - dn, tot) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(tot - dot, tot) + '%', '% Not Done On Time', 'var(--accent5)');
+        $id('reportKPIs').innerHTML = _wcard(tot, 'Total', 'var(--accent)') + _wcard(dn, 'Completed', 'var(--accent4)') + _wcard(dn - dot, 'Delayed', 'var(--accent5)') + _wcard(tot - dn, 'Missed', 'var(--accent3)') + _wcard(score === null ? '—' : score + '%', 'Score', score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(dn, tot) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(dot, dn) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(tot - dn, tot) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(tot - dot, tot) + '%', '% Not Done On Time', 'var(--accent5)');
         $id('reportTable').innerHTML = '<div class="card"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1)">' + escHtml(label) + '</h3><span style="font-size:0.78rem;color:var(--text-3)">' + fmtDate(ds) + ' – ' + fmtDate(de) + '</span></div>';
         // Auto-show the employee breakdown — no extra click needed for a filtered single-period view
         await loadWeekEmpBreakdown(ds, de, label);
@@ -4946,7 +4952,7 @@
       const L = weekData[0] || { total: 0, done: 0, doneOT: 0, score: null }; // L.score already computed via calcScore() above
       const _wpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
       const _wcard = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
-      const kpisHTML = _wcard(L.total, 'This Week', 'var(--accent)') + _wcard(L.done, 'Completed', 'var(--accent4)') + _wcard(L.done - (L.doneOT || 0), 'Delayed', 'var(--accent5)') + _wcard(L.total - L.done, 'Missed', 'var(--accent3)') + _wcard(L.score === null ? '—' : L.score + '%', 'Score', L.score === 0 ? 'var(--accent4)' : L.score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(L.done, L.total) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(L.doneOT || 0, L.total) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(L.total - L.done, L.total) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(L.total - (L.doneOT || 0), L.total) + '%', '% Not Done On Time', 'var(--accent5)');
+      const kpisHTML = _wcard(L.total, 'This Week', 'var(--accent)') + _wcard(L.done, 'Completed', 'var(--accent4)') + _wcard(L.done - (L.doneOT || 0), 'Delayed', 'var(--accent5)') + _wcard(L.total - L.done, 'Missed', 'var(--accent3)') + _wcard(L.score === null ? '—' : L.score + '%', 'Score', L.score === 0 ? 'var(--accent4)' : L.score > -30 ? 'var(--accent5)' : 'var(--accent3)') + _wcard(_wpct(L.done, L.total) + '%', '% Done', 'var(--accent4)') + _wcard(_wpct(L.doneOT || 0, L.done) + '%', '% Done On Time', 'var(--accent2)') + _wcard(_wpct(L.total - L.done, L.total) + '%', '% Not Done', 'var(--accent3)') + _wcard(_wpct(L.total - (L.doneOT || 0), L.total) + '%', '% Not Done On Time', 'var(--accent5)');
       var rows = weekData.map(function (w) { var sc = w.score === 0 ? 'badge-green' : w.score > -30 ? 'badge-gold' : 'badge-red'; return '<tr style="cursor:pointer" onclick="loadWeekEmpBreakdown(\'' + w.ds + '\',\'' + w.de + '\',\'' + escHtml(w.week) + '\')" title="Click for employee breakdown"><td class="td-name" style="color:var(--accent)">' + escHtml(w.week) + '</td><td style="color:var(--text-2)">' + w.dr + '</td><td>' + w.total + '</td><td style="color:var(--accent4)">' + w.done + '</td><td style="color:var(--accent3)">' + (w.total - w.done) + '</td><td><span class="badge ' + sc + '">' + (w.score === null ? '—' : w.score + '%') + '</span></td><td style="color:var(--text-3);font-size:0.75rem">View breakdown →</td></tr>'; }).join('');
       const tableHTML = '<div class="card" style="margin-top:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1)">Weekly Summary</h3><span style="font-size:0.78rem;color:var(--text-3)">Click any row for employee breakdown</span></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Date Range</th><th>Total</th><th>Done</th><th>Missed</th><th>Score</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
       $id('reportKPIs').innerHTML = kpisHTML;
@@ -5046,8 +5052,8 @@
         <!-- Team Summary KPIs -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px;padding:14px;background:rgba(26,74,110,0.04);border-radius:var(--radius-sm);border:1px solid rgba(26,74,110,0.1)">
           <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent)">${pct(totals.done, totals.total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Work Done</div></div>
-          <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent4)">${pct(totals.doneOnTime, totals.total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Done On Time</div></div>
-          <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent5)">${pct(totals.doneLate, totals.total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Done Late</div></div>
+          <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent4)">${pct(totals.doneOnTime, totals.done)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Done On Time</div></div>
+          <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent5)">${pct(totals.doneLate, totals.done)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Done Late</div></div>
           <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent3)">${pct(totals.notDone, totals.total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Not Done</div></div>
           <div style="text-align:center"><div style="font-size:1.5rem;font-weight:800;color:var(--text-2)">${totals.total}</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px">Total Tasks</div></div>
         </div>
@@ -5064,8 +5070,8 @@
             <tbody>
               ${sorted.map(function (e) {
           const donePct = pct(e.done, e.total);
-          const onTimePct = pct(e.doneOnTime, e.total);
-          const latePct = pct(e.doneLate, e.total);
+          const onTimePct = pct(e.doneOnTime, e.done);
+          const latePct = pct(e.doneLate, e.done);
           const notDonePct = pct(e.notDone, e.total);
           const score = calcScore(e._tasks || []).score;
           const sc = score === 0 ? 'badge-green' : score > -30 ? 'badge-gold' : 'badge-red';
@@ -5103,7 +5109,7 @@
         const notDone = total - done;
         const score = calcScore(tasks).score;
         const pct = function (n, d) { return d > 0 ? Math.round((n / d) * 100) : 0; };
-        const PRI = { H: 'HIGH', M: 'MED', L: 'LOW' };
+        const PRI = { H: 'H', M: 'M', L: 'L' };
         panel.innerHTML = `
       <div class="card" style="margin-top:8px;border-color:var(--border-glow)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
@@ -5116,8 +5122,8 @@
         <!-- 4 metrics -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px;padding:14px;background:rgba(26,74,110,0.04);border-radius:var(--radius-sm);border:1px solid rgba(26,74,110,0.1)">
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent)">${pct(done, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Work Done</div><div style="font-size:0.8rem;color:var(--text-2)">${done}/${total}</div></div>
-          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent4)">${pct(doneOnTime, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done On Time</div><div style="font-size:0.8rem;color:var(--text-2)">${doneOnTime} tasks</div></div>
-          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent5)">${pct(doneLate, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done Late</div><div style="font-size:0.8rem;color:var(--text-2)">${doneLate} tasks</div></div>
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent4)">${pct(doneOnTime, done)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done On Time</div><div style="font-size:0.8rem;color:var(--text-2)">${doneOnTime} tasks</div></div>
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent5)">${pct(doneLate, done)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Done Late</div><div style="font-size:0.8rem;color:var(--text-2)">${doneLate} tasks</div></div>
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:var(--accent3)">${pct(notDone, total)}%</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Not Done</div><div style="font-size:0.8rem;color:var(--text-2)">${notDone} tasks</div></div>
           <div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color: ${score === 0 ? 'var(--accent4)' : score > -30 ? 'var(--accent5)' : 'var(--accent3)'}">${score === null ? '—' : score + '%'}</div><div style="font-size:0.72rem;color:var(--text-3);text-transform:uppercase">Checklist Score</div></div>
         </div>
@@ -5362,7 +5368,7 @@
           byWeek[wk].total++; byWeek[wk]._tasks.push(t); if (t.status === 'done') byWeek[wk].done++;
         });
         const weeks = Object.values(byWeek).sort(function (a, b) { return b.week.localeCompare(a.week); });
-        const PRI = { H: 'HIGH', M: 'MED', L: 'LOW' };
+        const PRI = { H: 'H', M: 'M', L: 'L' };
         $id('histContent').innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px">
         <div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:var(--accent)">${total}</div><div class="kpi-label">Total Tasks</div></div>
@@ -5398,7 +5404,7 @@
         tasks.forEach(t => { if (!t.dept) return; if (!byDept[t.dept]) byDept[t.dept] = { total: 0, done: 0, doneOT: 0, _tasks: [] }; byDept[t.dept].total++; byDept[t.dept]._tasks.push(t); if (t.status === 'done') { byDept[t.dept].done++; if (!isLate(t)) byDept[t.dept].doneOT++; } });
         const _dvals = Object.values(byDept); const _dt = _dvals.reduce((s, v) => s + v.total, 0); const _dd = _dvals.reduce((s, v) => s + v.done, 0); const _ddot = _dvals.reduce((s, v) => s + v.doneOT, 0);
         const _dpct = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0; const _dc = (v, l, c) => '<div class="kpi-card" style="cursor:default"><div class="kpi-val" style="color:' + c + '">' + v + '</div><div class="kpi-label">' + l + '</div></div>';
-        $id('reportKPIs').innerHTML = _dc(_dpct(_dd, _dt) + '%', '% Done', 'var(--accent4)') + _dc(_dpct(_ddot, _dt) + '%', '% Done On Time', 'var(--accent2)') + _dc(_dpct(_dt - _dd, _dt) + '%', '% Not Done', 'var(--accent3)') + _dc(_dpct(_dt - _ddot, _dt) + '%', '% Not Done On Time', 'var(--accent5)');
+        $id('reportKPIs').innerHTML = _dc(_dpct(_dd, _dt) + '%', '% Done', 'var(--accent4)') + _dc(_dpct(_ddot, _dd) + '%', '% Done On Time', 'var(--accent2)') + _dc(_dpct(_dt - _dd, _dt) + '%', '% Not Done', 'var(--accent3)') + _dc(_dpct(_dt - _ddot, _dt) + '%', '% Not Done On Time', 'var(--accent5)');
         $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-1);margin-bottom:16px">Department Performance (This Week)</h3><div class="table-wrap"><table><thead><tr><th>Department</th><th>Total</th><th>Done</th><th>Score</th><th>Bar</th></tr></thead><tbody>${Object.entries(byDept).map(([d, v]) => { const s = calcScore(v._tasks).score; const pct = v.total > 0 ? Math.round((v.done / v.total) * 100) : 0; return `<tr><td class="td-name">${d}</td><td>${v.total}</td><td style="color:var(--accent4)">${v.done}</td><td><span class="badge ${s === 0 ? 'badge-green' : s > -30 ? 'badge-gold' : 'badge-red'}">${s}%</span></td><td style="min-width:140px"><div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%"></div></div></td></tr>`; }).join('')}</tbody></table></div></div>`;
       } catch (e) { $id('reportTable').innerHTML = `<div class="card" style="margin-top:16px"><p style="color:var(--text-3)">Error: ${e.message}</p></div>`; }
     }
@@ -5471,7 +5477,27 @@
       } catch (e) { $id('reportTable').innerHTML = '<div class="card" style="margin-top:16px"><p style="color:var(--text-2)">Could not load trend data: ' + e.message + '</p></div>'; }
     }
 
-    function switchReportTab(tab, el) { APP.reportTab = tab; document.querySelectorAll('#page-reports .inner-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); loadReports(); }
+    APP.reportFiltersHidden = APP.reportFiltersHidden || {};
+    function syncReportFilterBtn() {
+      const hid = !!APP.reportFiltersHidden[APP.reportTab || 'weekly'];
+      document.body.classList.toggle('report-filters-hidden', hid);
+      const b = $id('reportFilterToggleBtn');
+      if (b) {
+        b.textContent = hid ? 'Show Filters' : 'Hide Filters';
+        const fb = $id('reportFilterBar');
+        b.style.display = (fb && fb.innerHTML.trim()) ? '' : 'none'; // only tabs that actually have filters
+      }
+    }
+    (function () {
+      const fb = document.getElementById('reportFilterBar');
+      if (fb) new MutationObserver(function () { syncReportFilterBtn(); }).observe(fb, { childList: true, subtree: true });
+    })();
+    function toggleReportFilters() {
+      const t = APP.reportTab || 'weekly';
+      APP.reportFiltersHidden[t] = !APP.reportFiltersHidden[t];
+      syncReportFilterBtn();
+    }
+    function switchReportTab(tab, el) { APP.reportTab = tab; syncReportFilterBtn(); document.querySelectorAll('#page-reports .inner-tab').forEach(t => t.classList.remove('active')); const _mb = document.getElementById('mondayMeetingBtn'); if (_mb) _mb.classList.remove('active'); el.classList.add('active'); loadReports(); }
     function exportReportExcel() {
       const rows = [
         ['C.L.A.P Report — Task Summary'],
@@ -6594,7 +6620,7 @@
     // Key events
     document.addEventListener('keydown', e => {
       if (e.key === 'Enter' && $id('loginCard')?.style.display !== 'none') doLogin();
-      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open:not([data-static])').forEach(m => m.classList.remove('open'));
     });
     let lastActivity = Date.now();
     document.addEventListener('mousemove', () => lastActivity = Date.now());
@@ -6700,7 +6726,7 @@
       currentTaskDetail = t;
       $id('tdTitle').textContent = t.name;
       const FREQ = { D: 'Daily', W: 'Weekly', M: 'Monthly', Q: 'Quarterly', Y: 'Yearly' };
-      const priBadge = { 'H': '<span class="badge pri-H">HIGH</span>', 'M': '<span class="badge pri-M">MED</span>', 'L': '<span class="badge pri-L">LOW</span>' };
+      const priBadge = { 'H': '<span class="badge pri-H">H</span>', 'M': '<span class="badge pri-M">M</span>', 'L': '<span class="badge pri-L">L</span>' };
       $id('tdStatus').innerHTML = (t.status === 'done' ? '<span class="badge badge-green">✓ Done</span>' : '<span class="badge badge-red">Pending</span>') + (t.requiresApproval ? '&nbsp;<span class="badge badge-pending">Needs Approval</span>' : '');
       $id('tdMeta').innerHTML = '<b>Task ID:</b> ' + t.id + '<br><b>Assigned to:</b> ' + (t.doerName || '—') + '<br><b>Dept:</b> ' + (t.dept || '—') + '<br><b>Frequency:</b> ' + (FREQ[t.freq] || t.freq || '—') + '<br><b>Priority:</b> ' + (priBadge[t.priority || 'M'] || '—') + '<br><b>Scheduled:</b> ' + (t.plannedTime && t.plannedTime != '00:00' ? t.plannedTime : 'Any time') + (t.proofPhotoUrl ? '<br><b>Proof Photo:</b> <a href="' + escHtml(t.proofPhotoUrl) + '" target="_blank" style="color:var(--accent)">View photo →</a>' : '');
       // Doer-notified-completion banner (from the pending request)
@@ -6947,7 +6973,7 @@
           + _kpi('Total Tasks', tw.tot, lw.tot, '', false)
           + _kpi('Done', tw.done, lw.done, '', true)
           + _kpi('% Done', _pct(tw.done, tw.tot), _pct(lw.done, lw.tot), '%', true)
-          + _kpi('% Done On Time', _pct(tw.doneOT, tw.tot), _pct(lw.doneOT, lw.tot), '%', true)
+          + _kpi('% Done On Time', _pct(tw.doneOT, tw.done), _pct(lw.doneOT, lw.done), '%', true)
           + _kpi('% Not Done', _pct(tw.tot - tw.done, tw.tot), _pct(lw.tot - lw.done, lw.tot), '%', false)
           + _kpi('Score', tw.score, lw.score, '%', true)
           + '</div>';
@@ -6978,7 +7004,7 @@
             const twPct = _pct(e.tw.done, e.tw.tot);
             const lwPct = _pct(e.lw.done, e.lw.tot);
             const diff = twPct - lwPct;
-            const twOTPct = _pct(e.tw.doneOT, e.tw.tot);
+            const twOTPct = _pct(e.tw.doneOT, e.tw.done);
             html += '<tr>'
               + '<td class="td-name">' + escHtml(e.name) + '</td>'
               + '<td style="font-size:0.8rem;color:var(--text-3)">' + escHtml(e.dept) + '</td>'
@@ -7204,7 +7230,7 @@
         html += '</div>';
         // THIS WEEK
         html += `<div class="card"><div style="font-weight:700;font-size:0.95rem;color:var(--text-1);margin-bottom:10px">This Week (Last 7 Days)</div><div class="kpi-grid">`;
-        html += _kc(wTot, 'Total Tasks', 'var(--text-1)') + _kc(wPct + '%', 'Done', 'var(--accent4)') + _kc(wTot > 0 ? Math.round((wDoneOT / wTot) * 100) + '%' : '—', 'Done On Time', 'var(--accent2)') + _kc(wScore + '%', 'Score', wScore === 0 ? 'var(--accent4)' : wScore > -20 ? 'var(--accent5)' : 'var(--accent3)');
+        html += _kc(wTot, 'Total Tasks', 'var(--text-1)') + _kc(wPct + '%', 'Done', 'var(--accent4)') + _kc(wTot > 0 ? Math.round((wDoneOT / Math.max(1, wDone)) * 100) + '%' : '—', 'Done On Time', 'var(--accent2)') + _kc(wScore + '%', 'Score', wScore === 0 ? 'var(--accent4)' : wScore > -20 ? 'var(--accent5)' : 'var(--accent3)');
         html += '</div></div>';
         // DEPT BREAKDOWN
         if (deptArr.length > 0) {
