@@ -5667,7 +5667,7 @@
             lwScore,
             `${stats.lw.done}/${stats.lw.total}`,
             _mpct(stats.lw.done, stats.lw.total) + '%',
-            _mpct(stats.lw.doneOT, stats.lw.total) + '%',
+            _mpct(stats.lw.doneOT, stats.lw.done) + '%', // on-time share of DONE tasks, matches the Employee Performance UI
             _mpct(stats.lw.total - stats.lw.done, stats.lw.total) + '%',
             _mpct(stats.lw.total - stats.lw.doneOT, stats.lw.total) + '%',
             '', // Left blank for manual entry/signature
