@@ -5267,9 +5267,9 @@
             + '<td style="background:rgba(48,209,88,0.04)">' + lwBadge + '</td>'
             + '<td style="background:rgba(48,209,88,0.04);font-size:0.85rem;color:var(--text-2)">' + e.lw.done + '/' + e.lw.total + '</td>'
             + '<td style="background:rgba(48,209,88,0.06);text-align:center;font-weight:600;color:var(--accent4)">' + _mpct(e.lw.done, e.lw.total) + '%</td>'
-            + '<td style="background:rgba(48,209,88,0.06);text-align:center;font-weight:600;color:var(--accent2)">' + _mpct(e.lw.doneOT, e.lw.total) + '%</td>'
+            + '<td style="background:rgba(48,209,88,0.06);text-align:center;font-weight:600;color:var(--accent2)">' + _mpct(e.lw.doneOT, e.lw.done) + '%</td>'
             + '<td style="background:rgba(255,69,58,0.05);text-align:center;font-weight:600;color:var(--accent3)">' + _mpct(e.lw.total - e.lw.done, e.lw.total) + '%</td>'
-            + '<td style="background:rgba(255,69,58,0.05);text-align:center;font-weight:600;color:var(--accent5)">' + _mpct(e.lw.total - e.lw.doneOT, e.lw.total) + '%</td>'
+            + '<td style="background:rgba(255,69,58,0.05);text-align:center;font-weight:600;color:var(--accent5)">' + _mpct(e.lw.done - e.lw.doneOT, e.lw.done) + '%</td>'
             + '<td style="background:rgba(26,74,110,0.06)"><input type="text" class="search-input monday-promise-input" data-wkkey="' + key_tw + '" data-empid="' + e.id + '" value="' + escHtml(twPromise || '') + '" placeholder="Type promise..." style="width:100%; font-size:0.82rem; padding:6px 8px; background:rgba(255,255,255,0.8);" onblur="saveWeeklyPromise(this.dataset.empid,this.dataset.wkkey,this.value.trim())" ' + (canEditTW ? '' : 'disabled title="Only Admin or PC can edit this"') + '/>' + twMeta + '</td>'
             + '<td style="background:rgba(26,74,110,0.04)">' + twBadge + '</td>'
             + '</tr>';
@@ -5772,9 +5772,9 @@
                     <td style="padding: 3px 2px; border: 1px solid #ddd; font-weight: bold;">${lwBadge}</td>
                     <td style="padding: 3px 2px; border: 1px solid #ddd;">${stats.lw.done}/${stats.lw.total}</td>
                     <td style="padding: 3px 2px; border: 1px solid #ddd; color: #1a8a4a; font-weight: bold;">${_mpct(stats.lw.done, stats.lw.total)}%</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #2a6496;">${_mpct(stats.lw.doneOT, stats.lw.total)}%</td>
+                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #2a6496;">${_mpct(stats.lw.doneOT, stats.lw.done)}%</td>
                     <td style="padding: 3px 2px; border: 1px solid #ddd; color: #c0392b;">${_mpct(stats.lw.total - stats.lw.done, stats.lw.total)}%</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #d4820a;">${_mpct(stats.lw.total - stats.lw.doneOT, stats.lw.total)}%</td>
+                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #d4820a;">${_mpct(stats.lw.done - stats.lw.doneOT, stats.lw.done)}%</td>
                     <td style="padding: 5px 2px; border: 1px solid #ddd; background: #fff;">
                       <div style="border: 1px dashed #1a4a6e; height: 16px; border-radius: 3px; background: #fafafa;" title="Left blank for manual entry/signature"></div>
                     </td>
