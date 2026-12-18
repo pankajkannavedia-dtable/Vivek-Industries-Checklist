@@ -416,7 +416,7 @@
           <div class="wow-card glass-card" style="display:flex;flex-direction:column;height:340px">
             <div class="wow-label" style="margin-bottom:8px">AT RISK TODAY</div>
             <div id="dashAtRisk" style="flex:1;overflow-y:auto;min-height:0">
-              <p style="color:var(--text-3);font-size:0.78rem">Loading...</p>
+              <div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div>
             </div>
           </div>
 
@@ -430,7 +430,7 @@
             style="cursor:pointer;display:flex;flex-direction:column">
             <div class="dash-info-btn" onclick="event.stopPropagation();showWidgetInfo('dept')">?</div>
             <div class="wow-label" style="margin-bottom:10px">DEPT PROGRESS</div>
-            <div id="deptScores" style="flex:1;overflow-y:auto;min-height:80px"></div>
+            <div id="deptScores" style="flex:1;overflow-y:auto;min-height:80px"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></div>
           </div>
 
           <!-- Live Activity -->
@@ -440,7 +440,7 @@
               <div class="wow-label">LIVE ACTIVITY</div>
               <span class="badge badge-green" style="animation:livePulse 2s infinite;font-size:0.62rem">● LIVE</span>
             </div>
-            <div id="activityFeed" style="flex:1;min-height:80px;overflow-y:auto"></div>
+            <div id="activityFeed" style="flex:1;min-height:80px;overflow-y:auto"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></div>
           </div>
 
         </div><!-- /ROW 3 -->
@@ -511,7 +511,7 @@
                   <th>Status</th>
                 </tr>
               </thead>
-              <tbody id="empTbody"></tbody>
+              <tbody id="empTbody"><tr><td colspan="8"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
             </table>
           </div>
         </div>
@@ -655,7 +655,7 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="tasksTbody"></tbody>
+                <tbody id="tasksTbody"><tr><td colspan="9"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -731,7 +731,7 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="todayTasksTbody"></tbody>
+                <tbody id="todayTasksTbody"><tr><td colspan="9"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -792,7 +792,7 @@
                     <th>Pri</th>
                   </tr>
                 </thead>
-                <tbody id="tomorrowTasksTbody"></tbody>
+                <tbody id="tomorrowTasksTbody"><tr><td colspan="9"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -867,7 +867,7 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="pendingTasksTbody"></tbody>
+                <tbody id="pendingTasksTbody"><tr><td colspan="9"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -939,7 +939,7 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="completedTasksTbody"></tbody>
+                <tbody id="completedTasksTbody"><tr><td colspan="9"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1001,7 +1001,7 @@
                     <th>Pri</th>
                   </tr>
                 </thead>
-                <tbody id="futureTasksTbody"></tbody>
+                <tbody id="futureTasksTbody"><tr><td colspan="9"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1193,7 +1193,7 @@
 
       <!-- HOLIDAYS PAGE -->
       <div class="page" id="page-holidays">
-        <div id="holidayList"></div>
+        <div id="holidayList"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></div>
       </div>
 
       <!-- ACTIVITY LOG -->
@@ -1215,7 +1215,7 @@
         </div>
         <div id="aaPanel-activity">
           <div class="card">
-            <div id="activityLogFull"></div>
+            <div id="activityLogFull"><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div></div>
           </div>
         </div>
         <div id="aaPanel-audit" style="display:none">
@@ -1237,7 +1237,7 @@
               onclick="$id('auditDateFrom').value='';$id('auditDateTo').value='';loadAuditTrail()">Clear</button>
           </div>
           <div class="card" id="auditContent">
-            <p style="color:var(--text-3)">Loading audit trail...</p>
+            <div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div>
           </div>
         </div>
       </div>
@@ -1279,7 +1279,7 @@
             <option value="expired">Expired</option>
           </select>
         </div>
-        <div class="clients-grid" id="clientsGrid"></div>
+        <div class="clients-grid" id="clientsGrid"><div class="skeleton" style="height:150px;border-radius:16px"></div><div class="skeleton" style="height:150px;border-radius:16px"></div><div class="skeleton" style="height:150px;border-radius:16px"></div></div>
       </div>
 
       <!-- SETTINGS PAGE -->
@@ -1579,7 +1579,7 @@
           </div>
         </div>
         <div id="automationsList">
-          <p style="color:var(--text-3)">No automations set up yet. Click + Add Rule to start.</p>
+          <div class="skeleton sk-box"></div><div class="skeleton sk-box"></div><div class="skeleton sk-box"></div>
         </div>
       </div>
 
@@ -2201,6 +2201,8 @@
 
     function togglePwd(id, btn) { const el = $id(id); if (el.type === 'password') { el.type = 'text'; btn.style.color = 'var(--accent)'; } else { el.type = 'password'; btn.style.color = ''; } }
     function closeModal(id) { $id(id).classList.remove('open'); }
+    function skelRows(c) { return '<tr><td colspan="' + c + '">' + skelLines(6) + '</td></tr>'; }
+    function skelLines(n) { let h = ''; for (let i = 0; i < n; i++) h += '<div class="skeleton sk-box"></div>'; return h; }
     function openModal(id) { $id(id).classList.add('open'); }
 
     // ═══════════════════════════════════════
@@ -2887,6 +2889,7 @@
         + '</div>';
     }
     async function renderTomorrowTasksTable() {
+      if ($id('tomorrowTasksTbody')) $id('tomorrowTasksTbody').innerHTML = skelRows(9);
       if (!APP._swapsLoaded && APP.clientId) {
         try { APP.swaps = await callCF('listSwaps', { clientId: APP.clientId }); APP._swapsLoaded = true; }
         catch (e) { APP.swaps = APP.swaps || []; }
@@ -2951,6 +2954,7 @@
       }).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-3)">No tasks scheduled for tomorrow</td></tr>';
     }
     async function renderFutureTasksTable() {
+      if ($id('futureTasksTbody')) $id('futureTasksTbody').innerHTML = skelRows(9);
       if (!APP._swapsLoaded && APP.clientId) {
         try { APP.swaps = await callCF('listSwaps', { clientId: APP.clientId }); APP._swapsLoaded = true; }
         catch (e) { APP.swaps = APP.swaps || []; }
@@ -3732,6 +3736,7 @@
       const ck = 'actFull:' + APP.clientId;
       const hit = cacheGet(ck, 120000);
       if (hit) { $id('activityLogFull').innerHTML = hit; return; }
+      $id('activityLogFull').innerHTML = skelLines(5);
       try {
         const snap = await db.collection(`clients/${APP.clientId}/actLog`).orderBy('ts', 'desc').limit(50).get();
         const logs = snap.docs.map(d => d.data());
@@ -4005,6 +4010,7 @@
       loadSwapList();
     }
     async function loadSwapList() {
+      if ($id('swapList')) $id('swapList').innerHTML = skelLines(3);
       try {
         const swaps = await callCF('listSwaps', { clientId: APP.clientId });
         $id('swapList').innerHTML = swaps.length === 0 ? '<p style="color:var(--text-3);font-size:0.85rem">No swaps yet</p>' : swaps.map(function (s) {
@@ -6029,6 +6035,7 @@
     async function loadHolidays() {
       if (!APP.clientId) return;
       if (APP._holidaysLoaded && APP.holidays.length > 0) { renderHolidays(); return; }
+      if ($id('holidayList')) $id('holidayList').innerHTML = skelLines(4);
       try {
         const snap = await db.collection(`clients/${APP.clientId}/holidays`).orderBy('date').limit(200).get();
         APP.holidays = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -6208,6 +6215,7 @@
     // SUPER ADMIN
     // ═══════════════════════════════════════
     async function loadSADashboard() {
+      if ($id('clientsGrid')) $id('clientsGrid').innerHTML = '<div class="skeleton" style="height:150px;border-radius:16px"></div>'.repeat(3);
       try { const r = await callCF('getClients', {}); APP.clients = r.clients || []; renderSAKPIs(); renderSACharts(); renderClientsGrid(APP.clients); }
       catch (e) { console.error('SA Dashboard error:', e); }
     }
@@ -6725,6 +6733,9 @@
       if (!t) { toast('Could not find this task — it may have been deleted.', 'error'); return; }
       currentTaskDetail = t;
       $id('tdTitle').textContent = t.name;
+      $id('tdSubtasks').innerHTML = skelLines(2);
+      $id('tdComments').innerHTML = skelLines(2);
+      $id('tdAttachments').innerHTML = skelLines(1);
       const FREQ = { D: 'Daily', W: 'Weekly', M: 'Monthly', Q: 'Quarterly', Y: 'Yearly' };
       const priBadge = { 'H': '<span class="badge pri-H">H</span>', 'M': '<span class="badge pri-M">M</span>', 'L': '<span class="badge pri-L">L</span>' };
       $id('tdStatus').innerHTML = (t.status === 'done' ? '<span class="badge badge-green">✓ Done</span>' : '<span class="badge badge-red">Pending</span>') + (t.requiresApproval ? '&nbsp;<span class="badge badge-pending">Needs Approval</span>' : '');
@@ -7391,6 +7402,7 @@
 
     // AUTOMATIONS (66)
     async function loadAutomations() {
+      if ($id('automationsList')) $id('automationsList').innerHTML = skelLines(3);
       if (!APP.clientId) { $id('automationsList').innerHTML = '<p style="color:var(--text-3)">Not available</p>'; return; }
       const ck = 'automations:' + APP.clientId;
       const hit = cacheGet(ck, 180000);

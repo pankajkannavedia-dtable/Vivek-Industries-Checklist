@@ -4464,4 +4464,59 @@
   #mondayMeetingCard > div:first-child > div:first-child label { display: inline !important; margin: 0 8px 0 0 !important; }
   #mondayMeetingCard > div:first-child > div:first-child > div:nth-child(3) { display: flex; align-items: center; }
   #mondayMeetingCard > div:first-child > div:first-child select { width: auto !important; max-width: 420px; }
+
+  /* ═══════════ SOLID MODALS (no see-through, nothing bleeds from behind) ═══════════ */
+  .modal,
+  #clapConfirmBox,
+  #chatbotPanel,
+  .fullscreen-header,
+  .fullscreen-body,
+  .fullscreen-footer {
+    background: #eef5fb !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+    isolation: isolate;
+  }
+  .modal::after,
+  #clapConfirmBox::before { display: none !important; }
+  .modal-header,
+  .modal-footer { background: #eef5fb; }
+  .modal-body { background: #eef5fb; }
+  .modal-footer { position: sticky; bottom: 0; z-index: 2; }
+  .modal-header { position: sticky; top: 0; z-index: 2; }
+  .modal-overlay,
+  .fullscreen-modal,
+  #clapConfirmOverlay {
+    background: rgba(15, 23, 42, 0.55) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .modal .search-input,
+  .modal .comment-input,
+  .modal .filter-select,
+  .modal select,
+  .modal textarea,
+  .modal input[type="text"],
+  .modal input[type="email"],
+  .modal input[type="date"],
+  .modal input[type="time"] {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  /* ═══════════ SKELETON LOADERS ═══════════ */
+  .skeleton {
+    background: linear-gradient(90deg, #dbe7f1 25%, #eaf2f9 50%, #dbe7f1 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+    border-radius: 8px;
+    color: transparent !important;
+    user-select: none;
+    pointer-events: none;
+  }
+  .sk-line { height: 14px; margin: 8px 0; }
+  .sk-line.w40 { width: 40%; } .sk-line.w60 { width: 60%; } .sk-line.w80 { width: 80%; }
+  .sk-box { height: 36px; margin: 6px 0; border-radius: 10px; }
+  .sk-badge { height: 24px; width: 80px; border-radius: 6px; }
 </style>
