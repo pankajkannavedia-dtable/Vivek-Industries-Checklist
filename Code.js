@@ -382,6 +382,8 @@ const OPS = {
       });
     });
 
+    if (p.countOnly) return { count: rows.length };
+
     if (p.orderBy) {
       const f = p.orderBy[0], dir = p.orderBy[1];
       rows.sort((a, b) => { const A = norm(a[f]) || '', B = norm(b[f]) || ''; return dir === 'desc' ? (A < B ? 1 : A > B ? -1 : 0) : (A > B ? 1 : A < B ? -1 : 0); });

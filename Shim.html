@@ -57,6 +57,7 @@
       orderBy(f, d) { return _q(path, { ...s, orderBy: [f, d || 'asc'] }); },
       limit(n) { return _q(path, { ...s, limit: n }); },
       get() { return _gs('query', { path, ...s }).then(r => _snap(r, path)); },
+      count() { return _gs('query', { path, ...s, countOnly: true }).then(r => r.count); },
       add(data) { return _gs('add', { path, data }).then(r => ({ id: r.id })); },
       doc(id) { return _docRef(path, id || (Date.now().toString(36) + Math.random().toString(36).slice(2))); },
       onSnapshot(cb, errCb) {

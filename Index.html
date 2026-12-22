@@ -909,6 +909,8 @@
               <option value="name">Sort: Name</option>
               <option value="doer">Sort: Employee</option>
             </select>
+            <button class="filter-select" id="completedRangeBtn" onclick="toggleCompletedRange()" style="cursor:pointer;font-weight:600" title="Last 30 days shown by default">Load older tasks</button>
+            <span id="completedRangeLabel" style="display:none"></span>
           </div>
           <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
@@ -2558,7 +2560,7 @@
       if ($id('pendingTasksTbody')) $id('pendingTasksTbody').innerHTML = '<tr><td colspan="8"><div class="skeleton" style="height:36px;border-radius:6px;margin:2px 0"></div></td></tr>'.repeat(5);
       let allTasks;
       try {
-        const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'pending').limit(2000).get();
+        const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'pending').orderBy('plannedDate', 'desc').limit(10000).get();
         allTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (e) {
         if ($id('pendingTasksTbody')) $id('pendingTasksTbody').innerHTML = '<tr><td colspan="8" style="padding:20px;text-align:center;color:var(--text-3)">Error loading: ' + e.message + '</td></tr>';
@@ -2628,11 +2630,22 @@
           + '</tr>';
       }).join('') || '<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-3)">No pending tasks found</td></tr>';
     }
+    let COMPLETED_ALL = false;
+    function toggleCompletedRange() { COMPLETED_ALL = !COMPLETED_ALL; renderAllCompletedTable(); }
     async function renderAllCompletedTable() {
       if ($id('completedTasksTbody')) $id('completedTasksTbody').innerHTML = '<tr><td colspan="9"><div class="skeleton" style="height:36px;border-radius:6px;margin:2px 0"></div></td></tr>'.repeat(5);
       let allTasks;
+      const _cut = new Date(); _cut.setDate(_cut.getDate() - 30);
+      const cutoff30 = _cut.getFullYear() + '-' + String(_cut.getMonth() + 1).padStart(2, '0') + '-' + String(_cut.getDate()).padStart(2, '0');
+      const _df = ($id('completedDateFrom') && $id('completedDateFrom').value) || '';
+      const loadAll = COMPLETED_ALL || (_df && _df < cutoff30);
+      if ($id('completedRangeLabel')) $id('completedRangeLabel').textContent = loadAll ? 'Showing all completed tasks' : 'Showing last 30 days (since ' + cutoff30 + ')';
+      if ($id('completedRangeBtn')) $id('completedRangeBtn').title = $id('completedRangeLabel').textContent;
+      if ($id('completedRangeBtn')) $id('completedRangeBtn').textContent = COMPLETED_ALL ? 'Show last 30 days' : 'Load older tasks';
       try {
-        const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'done').limit(2000).get();
+        let q = db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'done');
+        if (!loadAll) q = q.where('plannedDate', '>=', cutoff30);
+        const snap = await q.orderBy('plannedDate', 'desc').limit(20000).get();
         allTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (e) {
         if ($id('completedTasksTbody')) $id('completedTasksTbody').innerHTML = '<tr><td colspan="9" style="padding:20px;text-align:center;color:var(--text-3)">Error loading: ' + e.message + '</td></tr>';
@@ -3030,15 +3043,13 @@
     async function loadPendingCount() {
       if (!APP.clientId || !$id('tabPendingCount')) return;
       try {
-        const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'pending').limit(2000).get();
-        $id('tabPendingCount').textContent = snap.size;
+        $id('tabPendingCount').textContent = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'pending').count();
       } catch (e) { /* leave whatever was last shown */ }
     }
     async function loadCompletedCount() {
       if (!APP.clientId || !$id('tabCompletedCount')) return;
       try {
-        const snap = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'done').limit(2000).get();
-        $id('tabCompletedCount').textContent = snap.size;
+        $id('tabCompletedCount').textContent = await db.collection('clients/' + APP.clientId + '/tasks').where('status', '==', 'done').count();
       } catch (e) { /* leave whatever was last shown */ }
     }
 
