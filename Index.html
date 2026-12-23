@@ -5508,6 +5508,7 @@
       const isMon = APP.reportTab === 'monday';
       ['reportTopExcelBtn', 'reportTopPdfBtn'].forEach(function (id) { const x = $id(id); if (x) x.style.display = isMon ? 'none' : ''; });
       if (isMon && b) b.style.display = 'none';
+      document.body.classList.toggle('report-monday', isMon);
     }
     (function () {
       const fb = document.getElementById('reportFilterBar');
@@ -7619,6 +7620,35 @@
       };
     }, 300);
 
+  
+    // ── Mobile cards: copy each column heading onto its cells (used by the ≤600px card layout in the CSS) ──
+    (function () {
+      function labelTable(t) {
+        const ths = t.querySelectorAll('thead th'); if (!ths.length) return;
+        const labels = [];
+        ths.forEach(function (th) {
+          const txt = (th.textContent || '').replace(/\s+/g, ' ').trim();
+          const span = parseInt(th.getAttribute('colspan') || '1', 10) || 1;
+          for (let i = 0; i < span; i++) labels.push(txt);
+        });
+        t.querySelectorAll('tbody tr').forEach(function (tr) {
+          if (tr.dataset.lbl === String(tr.children.length)) return;
+          let col = 0;
+          Array.prototype.forEach.call(tr.children, function (td) {
+            if (td.tagName !== 'TD') return;
+            const span = parseInt(td.getAttribute('colspan') || '1', 10) || 1;
+            if (span === 1 && !td.hasAttribute('data-label')) td.setAttribute('data-label', labels[col] || '');
+            col += span;
+          });
+          tr.dataset.lbl = String(tr.children.length);
+        });
+      }
+      let pending = false;
+      function run() { pending = false; document.querySelectorAll('.table-wrap table').forEach(labelTable); }
+      function schedule() { if (pending) return; pending = true; requestAnimationFrame(run); }
+      function start() { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true }); schedule(); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
   </script>
 </body>
 
