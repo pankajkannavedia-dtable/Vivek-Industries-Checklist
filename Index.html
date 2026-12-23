@@ -92,7 +92,7 @@
   <div id="loginScreen">
     <div class="login-wrap">
       <div class="login-logo">
-        <img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" alt="Vivek Industries"
+        <img src="https://drive.google.com/thumbnail?id=1CKrCdFpmvU4CuZPzpLIi0SGlOkm9evLL&amp;sz=w1000" alt="Vivek Industries"
           style="display:block;margin:0 auto 10px;width:100%;max-width:220px;max-height:90px;object-fit:contain;border-radius:12px;" />
         <div class="sub">CheckList Accountability Process</div>
       </div>
@@ -2415,8 +2415,28 @@
     })();
 
     function toggleEmpFilters() { document.body.classList.toggle('emp-filters-open'); }
+    // The filter panel belongs to one page/tab only: close it whenever the page or a sub-tab changes
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.inner-tab')) document.body.classList.remove('emp-filters-open'); }, true);
+    // Keep the content right under the tools bar (its height varies with the tab) instead of using fixed guesses
+    (function () {
+      function sync() {
+        var bottom = 0;
+        document.querySelectorAll('.topbar-emp-tools').forEach(function (t) {
+          if (t.offsetHeight > 0 && getComputedStyle(t).position === 'fixed') bottom = Math.max(bottom, t.getBoundingClientRect().bottom);
+        });
+        document.documentElement.style.setProperty('--tools-bottom', bottom ? Math.ceil(bottom) + 'px' : '64px');
+      }
+      function start() {
+        if (window.ResizeObserver) { var ro = new ResizeObserver(sync); document.querySelectorAll('.topbar-emp-tools').forEach(function (t) { ro.observe(t); }); }
+        window.addEventListener('resize', sync);
+        new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        sync();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
 
     function showPage(id) {
+      document.body.classList.remove('emp-filters-open');
       if (APP.role === 'staff' && id !== 'dashboard') id = 'dashboard';
       // Enforce sidebar access for every role except admin/superadmin (who see everything by
       // design). This blocks any in-page shortcut (dashboard cards, "View All" links, etc.) from
@@ -6170,7 +6190,7 @@
       if (prev) { prev.src = url; prev.style.display = 'block'; $id('logoPlaceholder').style.display = 'none'; }
     }
 
-    const DEFAULT_COMPANY_LOGO = 'https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png';
+    const DEFAULT_COMPANY_LOGO = 'https://drive.google.com/thumbnail?id=1CKrCdFpmvU4CuZPzpLIi0SGlOkm9evLL&sz=w1000';
 
     async function loadCompanyLogo() {
       // Super Admin has no clientId — show the platform logo instead

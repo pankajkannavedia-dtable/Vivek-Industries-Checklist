@@ -231,7 +231,7 @@ function _readAll(name) {
   return out;
 }
 
-const DEFAULT_PLATFORM_LOGO = 'https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png';
+const DEFAULT_PLATFORM_LOGO = 'https://drive.google.com/thumbnail?id=1CKrCdFpmvU4CuZPzpLIi0SGlOkm9evLL&sz=w1000';
 
 function _uid() { return Utilities.getUuid().replace(/-/g, '').slice(0, 20); }
 

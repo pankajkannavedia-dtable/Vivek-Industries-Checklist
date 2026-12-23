@@ -4721,3 +4721,10 @@
     #notifPanel .modal { left: 10px !important; width: auto !important; }
   }
 </style>
+<style>
+  /* Filters open on tablet/phone: content starts right under the tools bar (height measured in JS), no big empty gap */
+  @media (max-width: 900px) {
+    html body.emp-tools-on.emp-filters-open .main,
+    html body.tasks-tools-on.emp-filters-open .main { padding-top: calc(var(--tools-bottom, 64px) + 8px) !important; }
+  }
+</style>
