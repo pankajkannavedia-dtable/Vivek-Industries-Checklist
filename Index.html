@@ -214,9 +214,8 @@
       <div class="topbar-right">
         <div class="topbar-emp-tools" id="topbarReportTools" style="display:none">
           <button class="btn btn-ghost btn-sm" id="reportFilterToggleBtn" onclick="toggleReportFilters()">Hide Filters</button>
-          <button class="btn btn-accent btn-sm" id="mondayMeetingBtn" onclick="switchReportTab('monday',document.getElementById('mondayMeetingBtn'))" style="background:var(--grad-prime);white-space:nowrap" title="Last week scores + this week plan for all employees">Monday Meeting Report</button>
-          <button class="btn btn-ghost btn-sm" onclick="exportReportExcel()">Export Excel</button>
-          <button class="btn btn-ghost btn-sm" onclick="exportReportPDF()">Download PDF</button>
+          <button class="btn btn-ghost btn-sm" id="reportTopExcelBtn" onclick="exportReportExcel()">Export Excel</button>
+          <button class="btn btn-ghost btn-sm" id="reportTopPdfBtn" onclick="exportReportPDF()">Download PDF</button>
         </div>
         <div class="topbar-emp-tools" id="topbarHolidayTools" style="display:none">
           <select class="filter-select" id="holidayYearFilter" onchange="renderHolidays()">
@@ -1104,6 +1103,7 @@
       <div class="page" id="page-reports">
         <div class="inner-tabs" id="reportTabs">
           <button class="inner-tab active" onclick="switchReportTab('weekly',this)">Weekly</button>
+          <button class="inner-tab" id="mondayMeetingBtn" onclick="switchReportTab('monday',this)" title="Last week scores + this week plan for all employees">Monday Meeting Report</button>
           <button class="inner-tab" onclick="switchReportTab('employee',this)">By Employee</button>
           <button class="inner-tab" onclick="switchReportTab('dept',this)">By Department</button>
           <button class="inner-tab" onclick="switchReportTab('trends',this)">Trends</button>
@@ -3792,7 +3792,7 @@
       const hiddenCount = Math.max(0, entries.length - DASH_DEPT_LIMIT);
       const shown = entries.slice(0, DASH_DEPT_LIMIT);
       $id('deptScores').innerHTML = shown.map(([dept, data], i) => { const pct = Math.round((data.done / data.total) * 100); const color = APP.deptColors[i % APP.deptColors.length]; return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:0.82rem;font-weight:600;color:var(--text-1)">${dept}</span><span style="font-size:0.78rem;color:${color};font-weight:700">${pct}%</span></div><div class="prog-bar"><div class="prog-bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`; }).join('') || '<p style="color:var(--text-3);font-size:0.83rem">No data yet</p>';
-      if (hiddenCount > 0) $id('deptScores').innerHTML += `<div style="text-align:center;padding:6px 0 2px"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showPage('reports');switchReportTab('dept',document.querySelector('#page-reports .inner-tab:nth-child(3)'))">+ ${hiddenCount} more — View All →</button></div>`;
+      if (hiddenCount > 0) $id('deptScores').innerHTML += `<div style="text-align:center;padding:6px 0 2px"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showPage('reports');switchReportTab('dept',document.querySelector('#page-reports .inner-tab:nth-child(4)'))">+ ${hiddenCount} more — View All →</button></div>`;
     }
     function renderLeaderboard() {
       const empMap = {}; APP.todayTasks.forEach(t => { if (!t.doerId) return; if (!empMap[t.doerId]) empMap[t.doerId] = { name: t.doerName || t.doerId, total: 0, done: 0 }; empMap[t.doerId].total++; if (t.status === 'done') empMap[t.doerId].done++; });
@@ -5504,6 +5504,10 @@
         const fb = $id('reportFilterBar');
         b.style.display = (fb && fb.innerHTML.trim()) ? '' : 'none'; // only tabs that actually have filters
       }
+      // Monday Meeting tab has its own Excel/PDF buttons: hide the topbar ones there
+      const isMon = APP.reportTab === 'monday';
+      ['reportTopExcelBtn', 'reportTopPdfBtn'].forEach(function (id) { const x = $id(id); if (x) x.style.display = isMon ? 'none' : ''; });
+      if (isMon && b) b.style.display = 'none';
     }
     (function () {
       const fb = document.getElementById('reportFilterBar');
@@ -5745,7 +5749,7 @@
 
         const container = document.createElement('div');
         // Expanded width (1260px) with 7px ultra-compact sizing to guarantee zero overlapping
-        container.style.cssText = 'padding: 8px; font-family: Inter, sans-serif; color: #111; background: #fff; width: 1260px; box-sizing: border-box;';
+        container.style.cssText = 'padding: 8px; font-family: Inter, sans-serif; color: #111; background: #fff; width: 1090px; box-sizing: border-box;';
 
         let html = `
           <div style="border-bottom: 2px solid #1a4a6e; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
@@ -5757,20 +5761,25 @@
               <b>Note:</b> 'This Wk Promise' left blank for pen entry/signature.
             </div>
           </div>
-          <table style="width: 100%; border-collapse: collapse; font-size: 7px; text-align: left; table-layout: fixed;">
-            <thead>
-              <tr style="background: #1a4a6e; color: #fff;">
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 11%; white-space: nowrap;">Employee</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 7%; white-space: nowrap;">Dept</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 9%; white-space: nowrap;">LW Prom</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 7%; white-space: nowrap;">LW Score</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 8%; white-space: nowrap;">Done/Tot</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 7%; white-space: nowrap;">Done %</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 6%; white-space: nowrap;">OT %</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 9%; white-space: nowrap;">Not Done %</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 10%; white-space: nowrap;">Not Done OT %</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; background: #2a6496; width: 13%; white-space: nowrap;">This Wk Promise</th>
-                <th style="padding: 3px 2px; border: 1px solid #1a4a6e; width: 13%; white-space: nowrap;">This Wk Progress</th>
+          <style>
+            .mm-pdf th, .mm-pdf td { border: 1px solid #8aa2b5 !important; }
+            .mm-pdf thead tr, .mm-pdf thead th { background: #dbe8f1 !important; color: #1a4a6e !important; font-weight: 700 !important; opacity: 1 !important; }
+            .mm-pdf thead th.mm-promise { background: #c3d8e8 !important; }
+          </style>
+          <table class="mm-pdf" style="width: 100%; border-collapse: collapse; font-size: 7px; text-align: left; table-layout: fixed;">
+            <thead style="display: table-header-group;">
+              <tr style="background: #dbe8f1; color: #1a4a6e;">
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 14%; line-height: 1.15; vertical-align: middle;">Employee</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 14%; line-height: 1.15; vertical-align: middle;">Dept</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 6%; line-height: 1.15; vertical-align: middle;">LW<br>Prom</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 6%; line-height: 1.15; vertical-align: middle;">LW<br>Score</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 7%; line-height: 1.15; vertical-align: middle;">Done/<br>Tot</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 6%; line-height: 1.15; vertical-align: middle;">Done<br>%</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 6%; line-height: 1.15; vertical-align: middle;">OT<br>%</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 6%; line-height: 1.15; vertical-align: middle;">Not Done<br>%</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 7%; line-height: 1.15; vertical-align: middle;">Not Done<br>OT %</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 14%; line-height: 1.15; vertical-align: middle;" class="mm-promise">This Wk<br>Promise</th>
+                <th style="padding: 3px 2px; border: 1px solid #8aa2b5; width: 14%; line-height: 1.15; vertical-align: middle;">This Wk<br>Progress</th>
               </tr>
             </thead>
             <tbody>
@@ -5782,20 +5791,20 @@
           const twProg = stats.tw.total > 0 ? `${stats.tw.done}/${stats.tw.total} (${_mpct(stats.tw.done, stats.tw.total)}%)` : '0/0 (0%)';
 
           return `
-                  <tr style="background: ${idx % 2 === 0 ? '#f9f9f9' : '#fff'};">
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(e.name)}</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(e.dept || '—')}</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; overflow: hidden; text-overflow: ellipsis;">${escHtml(_promText(promises_data[key_lw]) || '—')}</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; font-weight: bold;">${lwBadge}</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd;">${stats.lw.done}/${stats.lw.total}</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #1a8a4a; font-weight: bold;">${_mpct(stats.lw.done, stats.lw.total)}%</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #2a6496;">${_mpct(stats.lw.doneOT, stats.lw.done)}%</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #c0392b;">${_mpct(stats.lw.total - stats.lw.done, stats.lw.total)}%</td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; color: #d4820a;">${_mpct(stats.lw.done - stats.lw.doneOT, stats.lw.done)}%</td>
-                    <td style="padding: 5px 2px; border: 1px solid #ddd; background: #fff;">
+                  <tr style="page-break-inside: avoid; background: ${idx % 2 === 0 ? '#f9f9f9' : '#fff'};">
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; font-weight: bold; white-space: normal; word-break: break-word; line-height: 1.2;">${escHtml(e.name)}</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; color: #555; white-space: normal; word-break: break-word; line-height: 1.2;">${escHtml(e.dept || '—')}</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; overflow: hidden; text-overflow: ellipsis;">${escHtml(_promText(promises_data[key_lw]) || '—')}</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; font-weight: bold;">${lwBadge}</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5;">${stats.lw.done}/${stats.lw.total}</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; color: #1a8a4a; font-weight: bold;">${_mpct(stats.lw.done, stats.lw.total)}%</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; color: #2a6496;">${_mpct(stats.lw.doneOT, stats.lw.done)}%</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; color: #c0392b;">${_mpct(stats.lw.total - stats.lw.done, stats.lw.total)}%</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; color: #d4820a;">${_mpct(stats.lw.done - stats.lw.doneOT, stats.lw.done)}%</td>
+                    <td style="padding: 5px 2px; border: 1px solid #8aa2b5; background: #fff;">
                       <div style="border: 1px dashed #1a4a6e; height: 16px; border-radius: 3px; background: #fafafa;" title="Left blank for manual entry/signature"></div>
                     </td>
-                    <td style="padding: 3px 2px; border: 1px solid #ddd; overflow: hidden; text-overflow: ellipsis;">${twProg}</td>
+                    <td style="padding: 3px 2px; border: 1px solid #8aa2b5; overflow: hidden; text-overflow: ellipsis;">${twProg}</td>
                   </tr>
                 `;
         }).join('')}
@@ -5809,8 +5818,9 @@
           margin: [4, 4, 4, 4],
           filename: 'Monday_Meeting_Report_' + tw_ds + '.pdf',
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+          html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'thead'] }
         };
 
         html2pdf().from(container).set(opt).save().then(() => {
